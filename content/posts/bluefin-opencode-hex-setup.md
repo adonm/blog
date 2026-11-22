@@ -112,10 +112,10 @@ I don't need my priciest model to find a file. Here's how to give the subagents 
   "$schema": "https://opencode.ai/config.json",
   "agents": {
     "general": {
-      "model": "opencode-go/deepseek-v4.1-flash#max"
+      "model": "opencode-go/deepseek-v4.1-flash#high"
     },
     "explore": {
-      "model": "opencode-go/deepseek-v4.1-flash#max"
+      "model": "opencode-go/deepseek-v4.1-flash#low"
     }
   }
 }
