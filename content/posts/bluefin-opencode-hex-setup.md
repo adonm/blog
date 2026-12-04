@@ -120,7 +120,48 @@ Briefs state goal, scope, constraints, and definition of done. Reports give outc
 
 I send `explore` to look things up and get paths and evidence back, not all the `grep` output. `general` gets a bounded unit: find it, change it, check it, commit it locally. Both are told to use `execute` and its Code Mode catalog for file and shell work. I reuse the same worker for revisions. Readers can share a stable checkout; writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), plus their own ports or databases if they'd otherwise collide.
 
-A few lines are just pointers: load the `standalone-ui` skill for a new report, use Anomaly's `browse_*` tools for the browser, and `unattended-browser` for logins and TOTP. No embedded browser.
+### Skills are files
+
+The last two sections of that file point at skills, and a skill is just a folder under `~/.config/opencode/skills/` with a `SKILL.md` in it. The frontmatter carries a `name` and a `description`, and that pair is all OpenCode puts in front of the model. The body arrives only when the agent calls the `skill` tool with the folder's ID. Scripts and references sit next to it and get read only if the skill says to. A repo can keep its own under `.opencode/skills/`. Mine are global because I want the same habits in every checkout.
+
+`standalone-ui` is short enough to paste whole. I load it when a repo has no front end and I'm about to invent one:
+
+```markdown
+---
+name: standalone-ui
+description: Defaults for new standalone UIs, dashboards, and reports built where the repo has no web stack. Load before choosing markup, styling, or CDN assets.
+---
+
+# Standalone UI defaults
+
+Use these when adding a UI or report to a repo that has no established front-end stack. When the repo already has a stack, follow the repo.
+
+- No build step: semantic HTML first. Prefer real headings, landmarks, form controls, tables, and labels over divs and ARIA patches.
+- Style with [Oat](https://oat.ink) (`@knadh/oat`).
+- Icons and simple diagrams: accessible inline SVG with `role="img"` and a title, or `aria-hidden="true"` when decorative.
+- CDN assets pinned to an exact version with Subresource Integrity, plus `crossorigin` where required.
+- Offline or air-gapped runtime: vendor the same pinned assets locally instead of linking a CDN.
+
+Verify that the page opens standalone, headings form a meaningful hierarchy, controls work by keyboard, and assets load.
+```
+
+The `unattended-browser` skill is longer and mostly mine, so here's the summary instead of the file. Anomaly's `browse_*` tools drive a real Chrome; the skill adds the parts I keep forgetting: which browser to target, keeping a session alive when the screen locks, and stopping for a human when a login wants a push approval, a passkey, or a captcha. Credentials stay out of the prompt: it reads a password from a local store and passes it straight to the form fill. No embedded browser, which also means no second browser to log into.
+
+A portable version, minus my machine's names:
+
+```markdown
+---
+name: browser-login
+description: Sign in with the Anomaly browse tools, using a local password store, and hand off push MFA.
+---
+
+1. Confirm the browser with `browse_status`, then pass its id to `browse_navigate`.
+2. Read the username and password in one step and pass them to `browse_fill`.
+3. On push MFA, a passkey, or a captcha, call `browse_handoff` with the tab and let the person finish.
+4. Snapshot after the redirect instead of assuming the click worked.
+```
+
+The value isn't the prose. It's that the agent stops asking which browser I meant, and stops pasting my password into the transcript.
 
 ### Pick a cheaper model for subagents
 
