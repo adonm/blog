@@ -4,7 +4,7 @@ title = 'Bluefin, OpenCode, and Hex: One Container, One Brief'
 tags = ["linux", "bluefin", "opencode", "hex", "ai", "wayland"]
 +++
 
-I'm good at turning “install a compiler” into “fiddle with my Linux setup.” I do the fiddling in one Debian container now and leave [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stock. Hex stays on the desktop. OpenCode gets a 44-line `AGENTS.md`, which is short for me.
+I'm good at turning “install a compiler” into “fiddle with my Linux setup.” I do the fiddling in one Debian container now and leave [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stock. Hex stays on the desktop. OpenCode gets a 46-line `AGENTS.md`, which is short for me.
 
 ## 1. Keep the host boring
 
@@ -56,16 +56,16 @@ Distrobox shares `$HOME`. I can use the same checkout from either shell. I can w
   <figcaption>I still have to say yes to a push.</figcaption>
 </figure>
 
-The subagent didn't sit through the conversation that got me here. I write down the goal, the scope, what not to touch, and how I'll know it's done. The main session owns intent and does the final verification. If the follow-up is one small edit, I do it myself; the handoff costs more than the edit. Sometimes writing the brief is when I find out I don't know what I want yet.
+The subagent didn't sit through the conversation that got me here. I write down the goal, the scope, what not to touch, and how I'll know it's done. Substantial work that can be finished and checked on its own goes out by default. The main session keeps intent, scope, and tradeoffs, holds the tightly coupled work and anything rolling out to several places at once, and does the final verification. If the follow-up is one small reversible edit, I do it myself; the handoff costs more than the edit. Sometimes writing the brief is when I find out I don't know what I want yet.
 
 Then I want a check that could actually fail. Run the test, try the command, or open the page. Tell me what passed, failed, or didn't run. Make small local commits once the checks pass on that revision.
 
 No pushing, opening or merging PRs, or deploying until I ask. A push to this blog's `main` publishes it. If I'm going to publish a sentence I regret, I'd like to do it myself. When I do ask, the PR leads with what it touches, where to start reading, and what ran.
 
-If I keep catching the same bug, a test has a better shot than line 45 of `AGENTS.md`. A type or lint rule will do, too. Lauren Tan makes the case in [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g).
+If I keep catching the same bug, a test has a better shot than line 47 of `AGENTS.md`. A type or lint rule will do, too. Lauren Tan makes the case in [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g).
 
 <details class="bluefin-details">
-<summary>Read the exact 44-line <code>AGENTS.md</code></summary>
+<summary>Read the exact 46-line <code>AGENTS.md</code></summary>
 
 ```markdown
 # Writing
@@ -80,10 +80,12 @@ If I keep catching the same bug, a test has a better shot than line 45 of `AGENT
 
 # Delegation
 
-The coordinator owns intent, scope, and tradeoffs, and does the final verification. It handles small reversible work directly when a handoff costs more than the work.
+Delegate bounded pieces of substantial work to subagents by default when they can be completed and checked independently.
 
-- `explore` — bounded read-only investigation; returns paths, evidence, and unknowns.
-- `general` — a bounded end-to-end unit: discovery, implementation, checks, and a local checked commit when appropriate, with no duplicate `explore` pass.
+- `explore` — read-only tracing or independent review; returns paths, evidence, and unknowns.
+- `general` — a self-contained work package, such as an implementation or benchmark, from discovery through verification and a checked local commit when appropriate. Skip a separate `explore` pass if it would duplicate discovery.
+
+The coordinator owns intent, scope, tradeoffs, and final verification. Keep tightly coupled work and shared rollouts with the coordinator. Handle small reversible work directly when a handoff costs more than the work.
 
 Briefs state goal, scope, constraints, and definition of done. Reports give outcome, files, checks run, and blockers.
 
@@ -118,7 +120,7 @@ Briefs state goal, scope, constraints, and definition of done. Reports give outc
 
 ### Keep the primary session focused
 
-I send `explore` to look things up and get paths and evidence back, not all the `grep` output. `general` gets a bounded unit: find it, change it, check it, commit it locally. Both are told to use `execute` and its Code Mode catalog for file and shell work. I reuse the same worker for revisions. Readers can share a stable checkout; writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), plus their own ports or databases if they'd otherwise collide.
+I send `explore` to trace something read-only, or to review a change without touching it. I want paths and evidence back, not all the `grep` output. `general` owns a self-contained package: find it, change it, verify it, commit it locally. Both are told to use `execute` and its Code Mode catalog for file and shell work. I reuse the same worker for revisions. Readers can share a stable checkout; writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), plus their own ports or databases if they'd otherwise collide.
 
 ### Skills are files
 
@@ -172,10 +174,10 @@ I don't need my priciest model to find a file. Here's how to give the subagents 
   "$schema": "https://opencode.ai/config.json",
   "agents": {
     "general": {
-      "model": "opencode-go/deepseek-v4.1-flash#high"
+      "model": "opencode-go/deepseek-v4.1-flash#max"
     },
     "explore": {
-      "model": "opencode-go/deepseek-v4.1-flash#low"
+      "model": "opencode-go/deepseek-v4.1-flash#high"
     }
   }
 }
