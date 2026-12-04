@@ -4,7 +4,7 @@ title = 'Bluefin, OpenCode, and Hex: One Container, One Brief'
 tags = ["linux", "bluefin", "opencode", "hex", "ai", "wayland"]
 +++
 
-I'm good at turning “install a compiler” into “fiddle with my Linux setup.” I do the fiddling in one Debian container now and leave [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stock. Hex stays on the desktop. OpenCode gets a 27-line `AGENTS.md`, which is short for me.
+I'm good at turning “install a compiler” into “fiddle with my Linux setup.” I do the fiddling in one Debian container now and leave [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stock. Hex stays on the desktop. OpenCode gets a 44-line `AGENTS.md`, which is short for me.
 
 ## 1. Keep the host boring
 
@@ -56,52 +56,71 @@ Distrobox shares `$HOME`. I can use the same checkout from either shell. I can w
   <figcaption>I still have to say yes to a push.</figcaption>
 </figure>
 
-The subagent didn't sit through the conversation that got me here. I write down what to do, what not to touch, and how I'll know it's done. Sometimes that's when I find out I don't know what I want yet.
+The subagent didn't sit through the conversation that got me here. I write down the goal, the scope, what not to touch, and how I'll know it's done. The main session owns intent and does the final verification. If the follow-up is one small edit, I do it myself; the handoff costs more than the edit. Sometimes writing the brief is when I find out I don't know what I want yet.
 
-Then I want a check that could actually fail. Run the test, try the command, or open the page. Tell me what passed, failed, or didn't run. Make small local commits once the checks pass.
+Then I want a check that could actually fail. Run the test, try the command, or open the page. Tell me what passed, failed, or didn't run. Make small local commits once the checks pass on that revision.
 
-No pushing, opening or merging PRs, or deploying until I ask. A push to this blog's `main` publishes it. If I'm going to publish a sentence I regret, I'd like to do it myself.
+No pushing, opening or merging PRs, or deploying until I ask. A push to this blog's `main` publishes it. If I'm going to publish a sentence I regret, I'd like to do it myself. When I do ask, the PR leads with what it touches, where to start reading, and what ran.
 
-If I keep catching the same bug, a test has a better shot than line 28 of `AGENTS.md`. A type or lint rule will do, too. Lauren Tan makes the case in [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g).
+If I keep catching the same bug, a test has a better shot than line 45 of `AGENTS.md`. A type or lint rule will do, too. Lauren Tan makes the case in [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g).
 
 <details class="bluefin-details">
-<summary>Read the exact 27-line <code>AGENTS.md</code></summary>
+<summary>Read the exact 44-line <code>AGENTS.md</code></summary>
 
 ```markdown
 # Writing
 
-- Be terse. Cut filler, hedging, and meta-commentary.
-- Lead with subject and verb, never `What ...` or `The way ...` openers.
-- State reality directly: separate what exists now from target/production behavior.
+- Report outcome and evidence: what changed, what was observed, what is still unknown.
+- Keep observed behavior distinct from intended or target behavior.
+- Be terse; cut filler, hedging, and meta-commentary.
+
+# Tools
+
+- Use `execute` and the Code Mode catalog for built-in file and shell operations; brief workers to do the same. If a direct tool is unavailable, check the catalog before treating it as a permission denial.
 
 # Delegation
 
-- Primary plans, briefs, spot-checks (1–2 read-only checks), and summarizes. Delegate reads/search to `explore` and multi-step research, skill lookups, edits, builds, and commits to `general`.
-- Act directly only when the whole turn takes 1–2 tool calls with no edit-build-check loop.
-- After launching background subagents, end the turn—don't fetch docs or build harnesses alongside them. Send revisions to the subagent's `sessionID` instead of patching its output yourself.
-- Briefs state goal, scope, gotchas, and definition of done (`stop and report`). Read-only agents may share a checkout; concurrent writers get separate worktrees and isolated ports/DBs.
+The coordinator owns intent, scope, and tradeoffs, and does the final verification. It handles small reversible work directly when a handoff costs more than the work.
+
+- `explore` — bounded read-only investigation; returns paths, evidence, and unknowns.
+- `general` — a bounded end-to-end unit: discovery, implementation, checks, and a local checked commit when appropriate, with no duplicate `explore` pass.
+
+Briefs state goal, scope, constraints, and definition of done. Reports give outcome, files, checks run, and blockers.
+
+- Yield the turn when the next step depends on worker results; continue useful independent work while it runs.
+- Reuse the same worker session for substantial revisions; keep small follow-ups with the coordinator so two writers never compete on one checkout.
+- Concurrent writers get separate worktrees and isolated ports and databases.
 
 # Verification & Git
 
-- Exercise changed behavior with the smallest real check (prefer integration/regression tests over brittle unit tests); report what passed, failed, or wasn't run.
-- Turn recurring bugs or agent mistakes into types, lint rules, or tests—not more prose or comments.
+- Exercise changed behavior with the smallest real check; prefer integration or regression coverage over brittle unit tests, and reach for types, lint rules, or tests where they can hold a rule.
 - Commit implementation edits locally in small, checked, review-order commits (`<ticket>: <imperative summary>` when known; *why* and constraints in body).
-- Push, open/merge PRs, deploy, delete, squash, or rewrite history only when explicitly asked, gated on passing checks with `&&` (lead PRs with blast radius, review order, and checks).
+- Push, open or merge PRs, deploy, delete, squash, or rewrite history only when explicitly asked, and only once the relevant checks pass for that same revision.
+- PRs lead with blast radius, review order, and the checks that ran.
 
-# Code & Web
+# Code
 
-- Keep the core small and local: plain data and functions, explicit control flow, concrete code first—extract only after repetition, and cut unrequested features or layers.
-- Respect Chesterton's fence before deleting, and don't copy repo tech debt or hacks into new code.
-- Fix root causes instead of patching with timers, retries, casts, or suppressions; comment only non-obvious invariants and external constraints, never to excuse a workaround.
-- Measure before optimizing; avoid needless allocations and indirection.
-- Default new standalone UIs/reports (when a repo has no stack) to [Oat](https://oat.ink) (`@knadh/oat`), semantic HTML, and accessible inline SVG.
+- Keep it simple and local: plain data and functions, explicit control flow, concrete code first. Extract only after repetition.
+- Respect existing behavior and Chesterton's fence before changing or deleting, and don't copy repo tech debt or hacks into new code.
+- Fix root causes rather than patching with timers, retries, casts, or suppressions. Comment non-obvious invariants and external constraints, never a workaround.
+- Measure before optimizing; avoid needless allocation and indirection.
+
+# UI & Reports
+
+- New standalone UIs and reports in a repo with no stack: load the `standalone-ui` skill.
+
+# Browser & Web
+
+- Use Anomaly `browse_*` for web and browser work, and the `unattended-browser` skill for logins and TOTP. Do not use the embedded browser.
 ```
 
 </details>
 
 ### Keep the primary session focused
 
-I send `explore` to look things up. I want the answer in the main session, not all the `grep` output. Readers can share a stable checkout. Writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), plus their own ports or databases if they'd otherwise collide.
+I send `explore` to look things up and get paths and evidence back, not all the `grep` output. `general` gets a bounded unit: find it, change it, check it, commit it locally. Both are told to use `execute` and its Code Mode catalog for file and shell work. I reuse the same worker for revisions. Readers can share a stable checkout; writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), plus their own ports or databases if they'd otherwise collide.
+
+A few lines are just pointers: load the `standalone-ui` skill for a new report, use Anomaly's `browse_*` tools for the browser, and `unattended-browser` for logins and TOTP. No embedded browser.
 
 ### Pick a cheaper model for subagents
 

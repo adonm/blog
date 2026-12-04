@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 544" width="560" height="544" role="img" aria-labelledby="bfFlowTitle" aria-describedby="bfFlowDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" shape-rendering="geometricPrecision">
   <title id="bfFlowTitle">Brief, check, and commit, with publishing held for an explicit request</title>
-  <desc id="bfFlowDesc">Three steps run in order. Write a short brief and delegate. Exercise the changed behavior with the smallest real check. Commit locally in small commits. A separate dashed callout reads publish only on request: push, pull request, and deploy wait for an explicit yes.</desc>
+  <desc id="bfFlowDesc">Three steps run in order. Write a short brief with goal, scope, constraints, and done, then delegate. Exercise the changed behavior with the smallest real check. Commit locally in small commits. A separate dashed callout reads publish only on request: once checks pass on that revision, push, pull request, and deploy wait for an explicit yes.</desc>
   <defs>
     <marker id="bfFlowArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 Z" fill="#fabd2f"/>
@@ -25,7 +25,7 @@
   <circle cx="66" cy="148" r="18" fill="#3c3836" stroke="#fabd2f" stroke-width="2"/>
   <text class="num" x="66" y="156" text-anchor="middle">1</text>
   <text class="step" x="100" y="142">Brief and delegate</text>
-  <text class="step-sub" x="100" y="172">goal · scope · done</text>
+  <text class="step-sub" x="100" y="172">goal · scope · constraints · done</text>
 
   <path d="M 66 188 V 206" fill="none" stroke="#fabd2f" stroke-width="2" marker-end="url(#bfFlowArrow)"/>
 
@@ -49,5 +49,5 @@
     <path d="M 58 473 v-7 a8 8 0 0 1 16 0 v7"/>
   </g>
   <text class="callout" x="100" y="470">Publish only on request</text>
-  <text class="callout-sub" x="100" y="500">push · PR · deploy</text>
+  <text class="callout-sub" x="100" y="500">checks pass · push · PR · deploy</text>
 </svg>
