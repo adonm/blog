@@ -165,24 +165,6 @@ description: Sign in with the Anomaly browse tools, using a local password store
 
 The value isn't the prose. It's that the agent stops asking which browser I meant, and stops pasting my password into the transcript.
 
-### Pick a cheaper model for subagents
-
-I don't need my priciest model to find a file. Here's how to give the subagents a cheaper one in the global `opencode.jsonc`. Pick a model and variant you see in `/models`:
-
-```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "agents": {
-    "general": {
-      "model": "opencode-go/deepseek-v4.1-flash#max"
-    },
-    "explore": {
-      "model": "opencode-go/deepseek-v4.1-flash#high"
-    }
-  }
-}
-```
-
 **Prior art.** I borrowed most of it: [Carson Gross's Grug](https://grugbrain.dev/), [Locality of Behavior](https://htmx.org/essays/locality-of-behaviour/), [Chesterton's fence](https://en.wikipedia.org/wiki/G._K._Chesterton#Chesterton's_fence), [Mitchell Hashimoto](https://mitchellh.com/writing) on small increments, and Casey Muratori's [Semantic Compression](https://caseymuratori.com/blog_0015) on starting with concrete code.
 
 ## 3. Keep the audio local
