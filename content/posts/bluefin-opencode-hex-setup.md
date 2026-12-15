@@ -4,7 +4,7 @@ title = 'Bluefin, OpenCode, and Hex: One Container, One Brief'
 tags = ["linux", "bluefin", "opencode", "hex", "ai", "wayland"]
 +++
 
-I'm good at turning “install a compiler” into “fiddle with my Linux setup.” I do the fiddling in one Debian container now and leave [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stock. Hex stays on the desktop. OpenCode gets a 46-line `AGENTS.md`, which is short for me.
+I'm good at turning “install a compiler” into “fiddle with my Linux setup.” I do the fiddling in one Debian container now and leave [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stock. Hex stays on the desktop. OpenCode gets a 16-line `AGENTS.md`, which is short for me.
 
 ## 1. Keep the host boring
 
@@ -60,71 +60,41 @@ The subagent didn't sit through the conversation that got me here. I write down 
 
 Then I want a check that could actually fail. Run the test, try the command, or open the page. Tell me what passed, failed, or didn't run. Make small local commits once the checks pass on that revision.
 
-No pushing, opening or merging PRs, or deploying until I ask. A push to this blog's `main` publishes it. If I'm going to publish a sentence I regret, I'd like to do it myself. When I do ask, the PR leads with what it touches, where to start reading, and what ran.
+Checked commits can go to task branches for backup, while pushing to `main`, opening or merging PRs, or posting PR comments still waits until I ask. A push to this blog's `main` publishes it. If I'm going to publish a sentence I regret, I'd like to do it myself.
 
-If I keep catching the same bug, a test has a better shot than line 47 of `AGENTS.md`. A type or lint rule will do, too. Lauren Tan makes the case in [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g).
+If I keep catching the same bug, a test has a better shot than line 17 of `AGENTS.md`. A type or lint rule will do, too. Lauren Tan makes the case in [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g).
 
 <details class="bluefin-details">
-<summary>Read the exact 46-line <code>AGENTS.md</code></summary>
+<summary>Read the exact 16-line <code>AGENTS.md</code></summary>
 
 ```markdown
 # Writing
 
-- Report outcome and evidence: what changed, what was observed, what is still unknown.
-- Keep observed behavior distinct from intended or target behavior.
-- Be terse; cut filler, hedging, and meta-commentary.
-
-# Tools
-
-- Use `execute` and the Code Mode catalog for built-in file and shell operations; brief workers to do the same. If a direct tool is unavailable, check the catalog before treating it as a permission denial.
+Be terse. Lead with the outcome.
 
 # Delegation
 
-Delegate bounded pieces of substantial work to subagents by default when they can be completed and checked independently.
+Delegate substantial, independently verifiable work by default: `explore` for read-only investigation, `general` for self-contained implementations or benchmarks. The coordinator owns shared rollouts and final verification.
 
-- `explore` — read-only tracing or independent review; returns paths, evidence, and unknowns.
-- `general` — a self-contained work package, such as an implementation or benchmark, from discovery through verification and a checked local commit when appropriate. Skip a separate `explore` pass if it would duplicate discovery.
+# Git
 
-The coordinator owns intent, scope, tradeoffs, and final verification. Keep tightly coupled work and shared rollouts with the coordinator. Handle small reversible work directly when a handoff costs more than the work.
+Push checked commits to task branches regularly for backup and collaboration. Push to `main`, open or merge PRs, or post PR comments only when asked.
 
-Briefs state goal, scope, constraints, and definition of done. Reports give outcome, files, checks run, and blockers.
+# Browser & UI
 
-- Yield the turn when the next step depends on worker results; continue useful independent work while it runs.
-- Reuse the same worker session for substantial revisions; keep small follow-ups with the coordinator so two writers never compete on one checkout.
-- Concurrent writers get separate worktrees and isolated ports and databases.
-
-# Verification & Git
-
-- Exercise changed behavior with the smallest real check; prefer integration or regression coverage over brittle unit tests, and reach for types, lint rules, or tests where they can hold a rule.
-- Commit implementation edits locally in small, checked, review-order commits (`<ticket>: <imperative summary>` when known; *why* and constraints in body).
-- Push, open or merge PRs, deploy, delete, squash, or rewrite history only when explicitly asked, and only once the relevant checks pass for that same revision.
-- PRs lead with blast radius, review order, and the checks that ran.
-
-# Code
-
-- Keep it simple and local: plain data and functions, explicit control flow, concrete code first. Extract only after repetition.
-- Respect existing behavior and Chesterton's fence before changing or deleting, and don't copy repo tech debt or hacks into new code.
-- Fix root causes rather than patching with timers, retries, casts, or suppressions. Comment non-obvious invariants and external constraints, never a workaround.
-- Measure before optimizing; avoid needless allocation and indirection.
-
-# UI & Reports
-
-- New standalone UIs and reports in a repo with no stack: load the `standalone-ui` skill.
-
-# Browser & Web
-
-- Use Anomaly `browse_*` for web and browser work, and the `unattended-browser` skill for logins and TOTP. Do not use the embedded browser.
+- Use Anomaly `browse_*` (with `unattended-browser`) for headless Chrome, logins, and TOTP; OpenCode's built-in browser stays available for interactive desktop previews and workspace files.
+- For standalone UIs and reports in repos with no web stack, load `standalone-ui`.
 ```
 
 </details>
 
 ### Keep the primary session focused
 
-I send `explore` to trace something read-only, or to review a change without touching it. I want paths and evidence back, not all the `grep` output. `general` owns a self-contained package: find it, change it, verify it, commit it locally. Both are told to use `execute` and its Code Mode catalog for file and shell work. I reuse the same worker for revisions. Readers can share a stable checkout; writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), plus their own ports or databases if they'd otherwise collide.
+I send `explore` to trace something read-only, or to review a change without touching it. I want paths and evidence back, not all the `grep` output. `general` owns a self-contained package: find it, change it, verify it, commit it locally. I reuse the same worker for revisions. Readers can share a stable checkout; writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), plus their own ports or databases if they'd otherwise collide.
 
 ### Skills are files
 
-The last two sections of that file point at skills, and a skill is just a folder under `~/.config/opencode/skills/` with a `SKILL.md` in it. The frontmatter carries a `name` and a `description`, and that pair is all OpenCode puts in front of the model. The body arrives only when the agent calls the `skill` tool with the folder's ID. Scripts and references sit next to it and get read only if the skill says to. A repo can keep its own under `.opencode/skills/`. Mine are global because I want the same habits in every checkout.
+The last section of that file points at skills, and a skill is just a folder under `~/.config/opencode/skills/` with a `SKILL.md` in it (with `~/.agents/skills/` for cross-agent tool skills and `.opencode/skills/` for repo-local ones). The frontmatter carries a `name` and a `description`, and that pair is all OpenCode puts in front of the model. The body arrives only when the agent calls the `skill` tool with the folder's ID, and explicit-only skills set `metadata.opencode/autoinvoke: false` (or `disable-model-invocation: true`) so they stay out of the default prompt until I ask for `@skill-id`. That lets me stick to OpenCode's defaults with no skill permission overrides in `opencode.jsonc`. Scripts and references sit next to `SKILL.md` and get read only if the skill says to. Mine are mostly global because I want the same habits in every checkout.
 
 `standalone-ui` is short enough to paste whole. I load it when a repo has no front end and I'm about to invent one:
 
@@ -147,7 +117,7 @@ Use these when adding a UI or report to a repo that has no established front-end
 Verify that the page opens standalone, headings form a meaningful hierarchy, controls work by keyboard, and assets load.
 ```
 
-The `unattended-browser` skill is longer and mostly mine, so here's the summary instead of the file. Anomaly's `browse_*` tools drive a real Chrome; the skill adds the parts I keep forgetting: which browser to target, keeping a session alive when the screen locks, and stopping for a human when a login wants a push approval, a passkey, or a captcha. Credentials stay out of the prompt: it reads a password from a local store and passes it straight to the form fill. No embedded browser, which also means no second browser to log into.
+The `unattended-browser` skill is longer and mostly mine, so here's the summary instead of the file. Anomaly's `browse_*` tools drive a real Chrome; the skill adds the parts I keep forgetting: which browser to target, keeping a session alive when the screen locks, and stopping for a human when a login wants a push approval, a passkey, or a captcha. Credentials stay out of the prompt: it reads a password from a local store and passes it straight to the form fill. OpenCode's built-in desktop browser stays enabled at its default for interactive previews and workspace files, while unattended logins stay on headless Chrome so there's still only one browser to keep logged in.
 
 A portable version, minus my machine's names:
 
