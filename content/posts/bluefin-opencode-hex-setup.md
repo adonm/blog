@@ -115,8 +115,6 @@ Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v
   "websearch": { "provider": "random" },
   "experimental": { "full_codemode": true, "subagent_depth": 1 },
   "permissions": [
-    { "action": "shell", "resource": "git push * --force*", "effect": "deny" },
-    { "action": "shell", "resource": "git push * -f*",      "effect": "deny" },
     { "action": "read",  "resource": "*.env",               "effect": "deny" },
     { "action": "read",  "resource": "*.env.*",             "effect": "deny" },
     { "action": "read",  "resource": "*.env.example",       "effect": "allow" }
@@ -126,7 +124,7 @@ Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v
 
 - **Flip the lead anytime:** switching a session via `/models` (before turn 1 for a clean cache) upgrades the orchestrator and its `compaction` while every pinned subagent stays on Flash 1214.
 - **`buffer: "40%"`** compacts around ~600k on 1M before context rot sets in and scales automatically to future windows.
-- **`websearch.provider: "random"`** fails over on HTTP 429 bursts; explicit **`deny`** rules hold even when `cli.json` runs `autoaccept`.
+- **`websearch.provider: "random"`** fails over on HTTP 429 bursts; explicit `read` **`deny`** rules keep `.env` secrets out even under `autoaccept` (skipping `shell` deny rules avoids OpenCode's strict scanner rejecting compound bash commands).
 - **`/handoff`** (`~/.config/opencode/commands/handoff.md`) writes a ≤1,200-token `.opencode/handoff.md` (goal, constraints, state, `path:line` refs, verify command, next step) so retiring a long thread takes one command.
 
 ### Skills stay out of the way
