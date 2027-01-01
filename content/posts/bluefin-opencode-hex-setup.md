@@ -67,7 +67,7 @@ Prefer minimal, surgical changes that net-reduce code and tech debt; avoid bloat
 
 # Delegation
 
-Delegate substantial, independently verifiable work by default: `explore` for read-only investigation, `general` for self-contained implementations or benchmarks. The coordinator owns shared rollouts and final verification. Keep writes single-threaded per worktree and reuse workers instead of spawning duplicates. Subagents return concise reports (≤1,500 tokens: status, `file:line`, commands and exit codes) and write verbose logs or diffs to `/tmp/opencode/`.
+Lean heavily on subagents by default — they run on cheap fast models (often 10–100× cheaper than the main session) and keep main context clean. Fan out parallel `explore` subagents aggressively for codebase recon, web research, and prior art to sharpen direction before acting; delegate self-contained implementations, tests/benchmarks, and clean-context reviews to `general`. Keep the main session focused on direction, tradeoffs, tightly coupled or trivial edits, shared rollouts, and final verification. Keep writes single-threaded per worktree, reuse workers instead of spawning duplicates, and require concise subagent reports (≤1,500 tokens: status, `file:line`, commands and exit codes; spill verbose logs/diffs to `/tmp/opencode/`).
 
 # Git
 
