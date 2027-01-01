@@ -1,0 +1,198 @@
+namespace blog
+
+priv fn sample_post(slug: str, tags: [str]) -> Post {
+    let list: Vec<str> = []
+    for i in 0..tags.len() {
+        list.push(tags[i].clone())
+    }
+    Post {
+        slug: slug.clone(),
+        title: "Sample",
+        date: "2025-01-02",
+        tags: list,
+        html: "",
+        reading_min: 1u64,
+    }
+}
+
+test "parses TOML frontmatter and body" {
+    let raw = "+++\ndate = '2027-01-02'\ntitle = 'Hello & World'\ntags = [\"linux\", \"ai\"]\n+++\n\nBody **here**.\n"
+    let fm = parse_frontmatter(raw)?
+    assert fm.title == "Hello & World"
+    assert fm.date == "2027-01-02"
+    assert fm.tags.len() == 2u64
+    assert fm.tags[0] == "linux"
+    assert fm.tags[1] == "ai"
+    assert fm.body.contains("Body **here**.")
+    assert (try { parse_frontmatter("no frontmatter")? }).is_err()
+}
+
+test "formats dates as Jan 2, 2006" {
+    assert format_date("2027-01-02") == "Jan 2, 2027"
+    assert format_date("2025-06-30") == "Jun 30, 2025"
+    assert format_date("2027-12-01") == "Dec 1, 2027"
+    assert format_date("bad") == "bad"
+}
+
+test "computes reading time with a one-minute floor" {
+    assert reading_time("") == 1u64
+    assert reading_time("one two three") == 1u64
+    let words: Vec<str> = []
+    for i in 0..201u64 {
+        words.push("word")
+    }
+    let body = std.text.join(words, " ")
+    assert reading_time(body) == 2u64
+}
+
+test "aggregates tags alphabetically with counts and filters posts" {
+    let a = sample_post("a", ["linux", "ai"])
+    let b = sample_post("b", ["linux"])
+    let posts: Vec<Post> = []
+    posts.push(move a)
+    posts.push(move b)
+    let tags = tag_counts(posts)
+    assert tags.len() == 2u64
+    assert tags[0].name == "ai"
+    assert tags[0].count == 1u64
+    assert tags[1].name == "linux"
+    assert tags[1].count == 2u64
+    let linux = posts_with_tag(posts, "linux")
+    assert linux.len() == 2u64
+    let ai = posts_with_tag(posts, "ai")
+    assert ai.len() == 1u64
+}
+
+test "highlights fenced code blocks with Gruvbox token classes" {
+    let bash = highlight_code("bash", "curl -fsSL https://example.test # note")
+    assert bash.contains("tok-")
+    assert bash.contains("tok-c")
+    let json = highlight_code("json", "{&quot;a&quot;: 1}")
+    assert json.contains("tok-")
+    let blood = highlight_code("blood", "pub fn main() -> u8 { 0u8 }")
+    assert blood.contains("<span class=\"tok-")
+    assert highlight_code("unknown", "a &lt; b") == "a &lt; b"
+    let html = highlight_blocks("<pre><code class=\"language-bash\">echo hi # ok</code></pre>")
+    assert html.contains("tok-")
+    assert html.contains("tok-c")
+}
+
+test "escapes XML text and builds valid RSS" {
+    assert xml_escape("a & b < c > d \" e ' f") == "a &amp; b &lt; c &gt; d \" e ' f"
+    assert rfc822_date("2027-01-01") == "Fri, 01 Jan 2027 00:00:00 +0000"
+    assert url_join("https://example.test/", "/posts/") == "https://example.test/posts/"
+    let item = RssItem {
+        title: "A & B < C",
+        link: "https://example.test/?a=1&b=2",
+        guid: "https://example.test/?a=1&b=2",
+        pub_date: rfc822_date("2027-01-01"),
+        description: "\"hi\" <tag>",
+    }
+    let items: Vec<RssItem> = []
+    items.push(move item)
+    let xml = rss_xml("T & T", "https://example.test/", "D & D", items)
+    assert xml.contains("<title>T &amp; T</title>")
+    assert xml.contains("<title>A &amp; B &lt; C</title>")
+    assert !xml.contains("<tag>")
+    assert xml.contains("&lt;tag&gt;")
+    assert xml.contains("<pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>")
+}
+
+test "build_site emits every route, image, feed, sitemap, 404, and zero scripts" {
+    provide { std.sys.Host } {
+        let tmp = std.test.TempDir.with_prefix("blog-site-")?
+        let flavor = std.path.host_flavor()
+        let out = std.path.join_in(flavor, tmp.path(), "public")
+        defer tmp.close_quiet()
+
+        assert build_site(out, "")?
+
+        let pages: [str; 20] = [
+            "index.html",
+            "posts/index.html",
+            "posts/bluefin-opencode-hex-setup/index.html",
+            "posts/sillyant/index.html",
+            "posts/thelostfairy/index.html",
+            "tags/index.html",
+            "tags/ai/index.html",
+            "tags/bluefin/index.html",
+            "tags/farrah/index.html",
+            "tags/hex/index.html",
+            "tags/kids/index.html",
+            "tags/linux/index.html",
+            "tags/lyra/index.html",
+            "tags/opencode/index.html",
+            "tags/story/index.html",
+            "tags/wayland/index.html",
+            "categories/index.html",
+            "404.html",
+            "index.xml",
+            "posts/index.xml",
+        ]
+        for i in 0..pages.len() {
+            let path = std.path.join_in(flavor, out, pages[i])
+            assert std.sys.Fs.exists(path)?
+            if pages[i].ends_with(".html") {
+                let html = std.sys.Fs.read_text(path)?
+                assert !html.contains("<script")
+            }
+        }
+
+        let feeds: [str; 12] = [
+            "tags/index.xml",
+            "tags/ai/index.xml",
+            "tags/bluefin/index.xml",
+            "tags/farrah/index.xml",
+            "tags/hex/index.xml",
+            "tags/kids/index.xml",
+            "tags/linux/index.xml",
+            "tags/lyra/index.xml",
+            "tags/opencode/index.xml",
+            "tags/story/index.xml",
+            "tags/wayland/index.xml",
+            "index.xml",
+        ]
+        for i in 0..feeds.len() {
+            assert std.sys.Fs.exists(std.path.join_in(flavor, out, feeds[i]))?
+        }
+
+        let images: [str; 7] = [
+            "images/bluefin-opencode-hex-architecture.svg",
+            "images/hex-voice-pipeline.svg",
+            "images/opencode-delegation-flow.svg",
+            "images/opencode-one-model-config.svg",
+            "images/mum-ahoy.jpg",
+            "images/pieceofpoo.jpg",
+            "images/sillyant.jpg",
+        ]
+        for i in 0..images.len() {
+            assert std.sys.Fs.exists(std.path.join_in(flavor, out, images[i]))?
+        }
+
+        let sitemap = std.sys.Fs.read_text(std.path.join_in(flavor, out, "sitemap.xml"))?
+        assert sitemap.contains("<loc>https://blog.adonm.dev/</loc>")
+        assert !sitemap.contains("404")
+        assert std.sys.Fs.exists(std.path.join_in(flavor, out, "robots.txt"))?
+        let not_found = std.sys.Fs.read_text(std.path.join_in(flavor, out, "404.html"))?
+        assert not_found.contains("noindex")
+
+        let assets = std.sys.Fs.list(std.path.join_in(flavor, out, "assets"))?
+        let found_css = false
+        for i in 0..assets.len() {
+            let name = assets[i].name
+            if name.starts_with("main.") && name.ends_with(".css") {
+                found_css = true
+                let css = std.sys.Fs.read_text(std.path.join_in(flavor, out, "assets/${name}"))?
+                assert css.contains("--background: #1d2021")
+                assert css.contains(".tok-k")
+            }
+        }
+        assert found_css
+
+        let home = std.sys.Fs.read_text(std.path.join_in(flavor, out, "index.html"))?
+        assert home.contains("application/rss+xml")
+        assert home.contains("og:title")
+        assert home.contains("twitter:card")
+        assert home.contains("Jan 1, 2027")
+    }
+}

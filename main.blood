@@ -1,0 +1,393 @@
+/// Pure-Blood static blog generator for adonm.dev.
+namespace blog
+
+@derive(Copy, Eq, Show)
+pub enum ConfigError {
+    Invalid
+}
+
+pub struct SiteConfig {
+    pub base_url: str
+    pub title: str
+    pub author: str
+    pub avatar: str
+    pub description: str
+    pub github: str
+    pub mastodon: str
+}
+
+pub fn load_config(path: str) -> SiteConfig needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, ConfigError } {
+    let raw = std.sys.Fs.read_text(path)?
+    let doc = toml.parse(raw) catch { e => fail ConfigError.Invalid }
+    let cfg = SiteConfig {
+        base_url: doc.get_str("base_url") ?? "",
+        title: doc.get_str("title") ?? "",
+        author: doc.get_str("author") ?? "",
+        avatar: doc.get_str("avatar") ?? "",
+        description: doc.get_str("description") ?? "",
+        github: doc.get_str("github") ?? "",
+        mastodon: doc.get_str("mastodon") ?? "",
+    }
+    if cfg.base_url.is_empty() || cfg.title.is_empty() {
+        fail ConfigError.Invalid
+    }
+    cfg
+}
+
+priv fn trim_slashes(s: str) -> str {
+    let end = s.len()
+    while end > 0u64 && s.byte(end - 1u64) == '/' {
+        end -= 1u64
+    }
+    s[0..end].clone()
+}
+
+priv fn github_icon(mut v: web.View<()>) {
+    v.el("svg", class: "icon", decorative: true) { v =>
+        v.attr("viewBox", "0 0 16 16")
+        v.attr("fill", "currentColor")
+        v.el("path") { v =>
+            v.attr("d", "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z")
+        }
+    }
+}
+
+priv fn mastodon_icon(mut v: web.View<()>) {
+    v.el("svg", class: "icon", decorative: true) { v =>
+        v.attr("viewBox", "0 0 24 24")
+        v.attr("fill", "currentColor")
+        v.el("path") { v =>
+            v.attr("d", "M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z")
+        }
+    }
+}
+
+priv fn draw_sidebar(sc: SiteConfig, mut v: web.View<()>) {
+    v.aside(class: "sidebar") { v =>
+        v.div(class: "profile") { v =>
+            v.link("/", class: "avatar-link") { v =>
+                v.el("img", class: "avatar") { v =>
+                    v.attr("src", sc.avatar.clone())
+                    v.attr("alt", sc.author.clone())
+                    v.attr("width", "120")
+                    v.attr("height", "120")
+                }
+            }
+            v.div(class: "identity") { v =>
+                v.link("/", class: "site-title-link") { v =>
+                    v.h1(class: "site-title") { v => v.text(sc.title.clone()) }
+                }
+                v.p(class: "site-author") { v => v.text(sc.author.clone()) }
+            }
+        }
+        v.nav(class: "site-nav", label: "Primary") { v =>
+            v.ul { v =>
+                v.li { v => v.link("/") { v => v.text("Home") } }
+                v.li { v => v.link("/tags/") { v => v.text("Tags") } }
+                v.li { v => v.link("https://adonm.dev") { v => v.text("About") } }
+            }
+        }
+        v.p(class: "site-description") { v => v.text(sc.description.clone()) }
+        v.div(class: "social") { v =>
+            v.link(sc.github.clone(), class: "social-link", label: "GitHub") { v =>
+                github_icon(mut v)
+            }
+            v.link(sc.mastodon.clone(), class: "social-link", label: "Mastodon") { v =>
+                mastodon_icon(mut v)
+            }
+        }
+    }
+}
+
+priv fn page(sc: SiteConfig, body: (mut web.View<()>) -> (), mut v: web.View<()>) {
+    v.div(class: "site-shell") { v =>
+        draw_sidebar(sc, mut v)
+        v.el("main", class: "content") { v =>
+            v.div(class: "page-inner") { v => body(mut v) }
+        }
+    }
+}
+
+priv fn page_head(
+    sc: SiteConfig,
+    css_url: str,
+    title: str,
+    canonical: str,
+    feed_href: str,
+    feed_title: str,
+    og_type: str,
+) -> web.Head {
+    let more: Vec<web.Head.Tag> = []
+    let alt = web.Head.Tag.link("alternate", feed_href.clone())
+    let alt_typed = web.Head.Tag.attr(move alt, "type", "application/rss+xml")
+    more.push(web.Head.Tag.attr(move alt_typed, "title", feed_title.clone()))
+    web.Head {
+        title: title.clone(),
+        description: sc.description.clone(),
+        canonical: canonical,
+        lang: "en-us",
+        color_scheme: "dark",
+        theme_color: "#1d2021",
+        styles: [css_url.clone()],
+        social: web.Social {
+            card: .Summary,
+            site_name: sc.title.clone(),
+            og_type: og_type.clone(),
+        },
+        more: move more,
+    }
+}
+
+priv fn draw_tag_list(tags: [str], mut v: web.View<()>) {
+    if tags.len() == 0u64 {
+        return
+    }
+    v.ul(class: "tag-list", label: "Tags") { v =>
+        for i in 0..tags.len() {
+            let tag = tags[i]
+            v.li { v =>
+                v.link("/tags/${tag}/", class: "badge") { v => v.text(tag.clone()) }
+            }
+        }
+    }
+}
+
+priv fn draw_post_card(post: Post, mut v: web.View<()>) {
+    v.el("article", class: "post-card") { v =>
+        v.h2(class: "post-card-title") { v =>
+            v.link("/posts/${post.slug}/") { v => v.text(post.title.clone()) }
+        }
+        v.p(class: "post-meta") { v =>
+            v.el("time") { v =>
+                v.attr("datetime", post.date.clone())
+                v.text(format_date(post.date))
+            }
+            v.span(class: "dot") { v => v.text("·") }
+            v.span { v => v.text("${post.reading_min} min read") }
+        }
+        draw_tag_list(post.tags, mut v)
+    }
+}
+
+priv fn draw_post_list(posts: [Post], mut v: web.View<()>) {
+    v.div(class: "post-list") { v =>
+        for i in 0..posts.len() {
+            draw_post_card(posts[i].clone(), mut v)
+        }
+    }
+}
+
+priv fn render_home(sc: SiteConfig, posts: [Post], mut v: web.View<()>) {
+    page(sc, { mut v =>
+        v.header(class: "page-header") { v =>
+            v.h1 { v => v.text("Latest posts") }
+        }
+        draw_post_list(posts, mut v)
+    }, mut v)
+}
+
+priv fn render_posts(sc: SiteConfig, posts: [Post], mut v: web.View<()>) {
+    page(sc, { mut v =>
+        v.header(class: "page-header") { v =>
+            v.h1 { v => v.text("Posts") }
+        }
+        draw_post_list(posts, mut v)
+    }, mut v)
+}
+
+priv fn render_post(sc: SiteConfig, post: Post, mut v: web.View<()>) {
+    page(sc, { mut v =>
+        v.el("article", class: "post") { v =>
+            v.header(class: "post-header") { v =>
+                v.h1(class: "post-title") { v => v.text(post.title.clone()) }
+                v.p(class: "post-meta") { v =>
+                    v.el("time") { v =>
+                        v.attr("datetime", post.date.clone())
+                        v.text(format_date(post.date))
+                    }
+                    v.span(class: "dot") { v => v.text("·") }
+                    v.span { v => v.text("${post.reading_min} min read") }
+                }
+                draw_tag_list(post.tags, mut v)
+            }
+            v.div(class: "post-body") { v =>
+                v.html(web.Html.trusted(post.html.clone()))
+            }
+        }
+        v.footer(class: "post-footer") { v =>
+            v.link("/posts/") { v => v.text("← All posts") }
+        }
+    }, mut v)
+}
+
+priv fn render_tags(sc: SiteConfig, tags: [TagCount], mut v: web.View<()>) {
+    page(sc, { mut v =>
+        v.header(class: "page-header") { v =>
+            v.h1 { v => v.text("Tags") }
+        }
+        v.ul(class: "tag-index") { v =>
+            for i in 0..tags.len() {
+                let t = tags[i]
+                v.li { v =>
+                    v.link("/tags/${t.name}/", class: "badge") { v => v.text(t.name.clone()) }
+                    v.span(class: "tag-count") { v =>
+                        let word = if t.count == 1u64 { "post" } else { "posts" }
+                        v.text("${t.count} ${word}")
+                    }
+                }
+            }
+        }
+    }, mut v)
+}
+
+priv fn render_tag(sc: SiteConfig, tag: str, posts: [Post], mut v: web.View<()>) {
+    page(sc, { mut v =>
+        v.header(class: "page-header") { v =>
+            v.h1 { v => v.text("Tag: ${tag}") }
+            v.p(class: "page-lede") { v =>
+                let n = posts.len()
+                let word = if n == 1u64 { "post" } else { "posts" }
+                v.text("${n} ${word} tagged ${tag}")
+            }
+        }
+        draw_post_list(posts, mut v)
+        v.footer(class: "post-footer") { v =>
+            v.link("/tags/") { v => v.text("← All tags") }
+        }
+    }, mut v)
+}
+
+priv fn render_categories(sc: SiteConfig, mut v: web.View<()>) {
+    page(sc, { mut v =>
+        v.header(class: "page-header") { v =>
+            v.h1 { v => v.text("Categories") }
+        }
+        v.p(class: "page-lede") { v => v.text("No categories yet. Browse posts by tag instead.") }
+        v.p { v => v.link("/tags/") { v => v.text("All tags") } }
+    }, mut v)
+}
+
+priv fn render_not_found(sc: SiteConfig, mut v: web.View<()>) {
+    page(sc, { mut v =>
+        v.header(class: "page-header") { v =>
+            v.h1 { v => v.text("404") }
+        }
+        v.p(class: "page-lede") { v => v.text("That page does not exist.") }
+        v.p { v => v.link("/") { v => v.text("Back home") } }
+    }, mut v)
+}
+
+/// Builds the whole site into `out_dir` using `origin` for canonical URLs and feeds.
+pub fn build_site(out_dir: str, origin_override: str) -> bool
+    needs { std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed, Error, ConfigError }
+{
+    let sc = load_config("site.toml")?
+    let origin = if origin_override.is_empty() { sc.base_url.clone() } else { origin_override.clone() }
+    let posts = load_posts("content/posts")?
+    let tags = tag_counts(posts)
+
+    let site = web.build.Site.new(out_dir)
+    site.clean = true
+    site.prune = false
+    site.emit_manifest = false
+    site.emit_cf_headers = false
+    site.origin = trim_slashes(origin)
+
+    let css_url = site.add_css_bundle("main.css", ["static/vendor/oat.min.css", "static/css/blog.css"])?
+
+    let images = std.sys.Fs.list("static/images")?
+    for i in 0..images.len() {
+        let name = images[i].name
+        let src = std.path.join_in(std.path.host_flavor(), "static/images", name)
+        site.add_raw_file("images/${name}", src)?
+    }
+
+    let home_head = page_head(sc, css_url, sc.title, site.canonical("/"), "/index.xml", sc.title, "website")
+    site.add_page("/", home_head) { v => render_home(sc, posts, mut v) }
+
+    let posts_title = "Posts — ${sc.title}"
+    let posts_head = page_head(sc, css_url, posts_title, site.canonical("/posts/"), "/posts/index.xml", posts_title, "website")
+    site.add_page("/posts/", posts_head) { v => render_posts(sc, posts, mut v) }
+
+    for i in 0..posts.len() {
+        let p = posts[i].clone()
+        let title = "${p.title} — ${sc.title}"
+        let canonical = site.canonical("/posts/${p.slug}/")
+        let head = page_head(sc, css_url, title, canonical, "/posts/index.xml", "Posts — ${sc.title}", "article")
+        site.add_page("/posts/${p.slug}/", head) { v => render_post(sc, posts[i].clone(), mut v) }
+    }
+
+    let tags_title = "Tags — ${sc.title}"
+    let tags_head = page_head(sc, css_url, tags_title, site.canonical("/tags/"), "/tags/index.xml", tags_title, "website")
+    site.add_page("/tags/", tags_head) { v => render_tags(sc, tags, mut v) }
+
+    let tag_items: Vec<RssItem> = []
+    for i in 0..tags.len() {
+        let t = tags[i].clone()
+        let tag_posts = posts_with_tag(posts, t.name)
+        let title = "Tag: ${t.name} — ${sc.title}"
+        let canonical = site.canonical("/tags/${t.name}/")
+        let head = page_head(sc, css_url, title, canonical, "/tags/${t.name}/index.xml", "Tag: ${t.name} — ${sc.title}", "website")
+        site.add_page("/tags/${t.name}/", head) { v => render_tag(sc, t.name.clone(), tag_posts.clone(), mut v) }
+        site.add_raw("tags/${t.name}/index.xml", posts_feed(sc.title, sc.description, site.origin, "/tags/${t.name}/", tag_posts))
+        let link = site.canonical("/tags/${t.name}/")
+        let word = if t.count == 1u64 { "post" } else { "posts" }
+        tag_items.push(RssItem {
+            title: "Tag: ${t.name}",
+            link: link.clone(),
+            guid: link,
+            pub_date: "",
+            description: "${t.count} ${word} tagged",
+        })
+    }
+
+    let categories_title = "Categories — ${sc.title}"
+    let categories_head = page_head(sc, css_url, categories_title, site.canonical("/categories/"), "/index.xml", sc.title, "website")
+    site.add_page("/categories/", categories_head) { v => render_categories(sc, mut v) }
+
+    let not_found_title = "Not found — ${sc.title}"
+    let mut_404 = page_head(sc, css_url, not_found_title, "", "/index.xml", sc.title, "website")
+    mut_404.noindex = true
+    site.add_page("/404.html", mut_404) { v => render_not_found(sc, mut v) }
+
+    site.add_raw("index.xml", posts_feed(sc.title, sc.description, site.origin, "/", posts))
+    site.add_raw("posts/index.xml", posts_feed(sc.title, sc.description, site.origin, "/posts/", posts))
+    site.add_raw("tags/index.xml", rss_xml(sc.title, site.canonical("/tags/"), sc.description, tag_items))
+
+    let rep = site.build()?
+    std.sys.Stdio.write_out(rep.format_table())?
+    true
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let out_dir = "public"
+        let origin = ""
+        let i: u64 = 0u64
+        while i < args.len() {
+            if args[i] == "--out" && i + 1u64 < args.len() {
+                out_dir = args[i + 1u64].clone()
+                i += 2u64
+                continue
+            }
+            if args[i] == "--origin" && i + 1u64 < args.len() {
+                origin = args[i + 1u64].clone()
+                i += 2u64
+                continue
+            }
+            std.sys.Stdio.eprintln("usage: blog [--out DIR] [--origin URL]")
+            return 2u8
+        }
+        let ok = try {
+            build_site(out_dir, origin)?
+        } catch {
+            e => {
+                std.sys.Stdio.eprintln("blog build failed")
+                false
+            }
+        }
+        if ok { 0u8 } else { 1u8 }
+    }
+}

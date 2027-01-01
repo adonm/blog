@@ -1,0 +1,77 @@
+name: Deploy Blood blog to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+env:
+  BLOOD_VERSION: "0.0.30"
+  BLOOD_LINUX_X86_64_SHA256: "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Blood 0.0.30
+        run: |
+          set -euo pipefail
+          archive="blood-${BLOOD_VERSION}-linux-x86_64.tar.gz"
+          base="https://github.com/anomalyco/blood/releases/download/v${BLOOD_VERSION}"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsSL "$base/$archive" -o "$tmp/$archive"
+          echo "${BLOOD_LINUX_X86_64_SHA256}  $tmp/$archive" | sha256sum -c -
+          mkdir -p "$HOME/.blood"
+          tar -xzf "$tmp/$archive" -C "$HOME/.blood"
+          echo "$HOME/.blood" >> "$GITHUB_PATH"
+          "$HOME/.blood/blood" --version
+
+      - name: Cache Blood packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/blood/v1/pkgs
+          key: blood-${BLOOD_VERSION}-${{ hashFiles('package.blood', 'package.lock') }}
+
+      - name: Fetch packages
+        run: blood pkg fetch
+
+      - name: Check
+        run: blood check --all-errors
+
+      - name: Test
+        run: blood test
+
+      - name: Build site
+        run: blood run --release -- --out ./public
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

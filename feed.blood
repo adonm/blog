@@ -1,0 +1,121 @@
+/// RSS 2.0 feeds and XML escaping.
+namespace blog
+
+pub struct RssItem {
+    pub title: str
+    pub link: str
+    pub guid: str
+    pub pub_date: str
+    pub description: str
+}
+
+priv fn xml_escape(s: str) -> str {
+    let b = std.bytes.Bytes.with_capacity(s.len())
+    xml.escape_text(mut b, s)
+    b.into_str_lossy()
+}
+
+pub fn url_join(origin: str, path: str) -> str {
+    let end = origin.len()
+    while end > 0u64 && origin.byte(end - 1u64) == '/' {
+        end -= 1u64
+    }
+    let base = origin[0..end]
+    if path.starts_with("/") {
+        "${base}${path}"
+    } else {
+        "${base}/${path}"
+    }
+}
+
+priv fn uint(s: str) -> u64 {
+    let v: u64 = 0u64
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < '0' || c > '9' {
+            return 0u64
+        }
+        v = v * 10u64 + (c - '0').to_u64()
+    }
+    v
+}
+
+/// Formats `YYYY-MM-DD` as an RFC 822 date for RSS `pubDate`.
+pub fn rfc822_date(iso: str) -> str {
+    let parts = iso.split("-")
+    if parts.len() != 3u64 {
+        return iso.clone()
+    }
+    let year = uint(parts[0])
+    let month = uint(parts[1])
+    let day = uint(parts[2])
+    if month < 1u64 || month > 12u64 || day < 1u64 || day > 31u64 {
+        return iso.clone()
+    }
+    let days: [str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    let months: [str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+    let offsets: [u64; 12] = [0u64, 3u64, 2u64, 5u64, 0u64, 3u64, 5u64, 1u64, 4u64, 6u64, 2u64, 4u64]
+    let y = if month < 3u64 { year - 1u64 } else { year }
+    let dow = (y + y / 4u64 - y / 100u64 + y / 400u64 + offsets[month - 1u64] + day) % 7u64
+    let dd = if day < 10u64 { "0${day}" } else { "${day}" }
+    "${days[dow]}, ${dd} ${months[month - 1u64]} ${year} 00:00:00 +0000"
+}
+
+pub fn post_item(post: Post, origin: str) -> RssItem {
+    let link = url_join(origin, "/posts/${post.slug}/")
+    RssItem {
+        title: post.title.clone(),
+        link: link.clone(),
+        guid: link,
+        pub_date: rfc822_date(post.date),
+        description: post.title.clone(),
+    }
+}
+
+pub fn rss_xml(channel_title: str, channel_link: str, channel_desc: str, items: [RssItem]) -> str {
+    let b = std.bytes.Bytes.with_capacity(2048u64)
+    b.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+    b.push_str("<rss version=\"2.0\">\n  <channel>\n")
+    b.push_str("    <title>")
+    xml.escape_text(mut b, channel_title)
+    b.push_str("</title>\n    <link>")
+    xml.escape_text(mut b, channel_link)
+    b.push_str("</link>\n    <description>")
+    xml.escape_text(mut b, channel_desc)
+    b.push_str("</description>\n    <language>en-us</language>\n")
+    for i in 0..items.len() {
+        let it = items[i]
+        b.push_str("    <item>\n      <title>")
+        xml.escape_text(mut b, it.title)
+        b.push_str("</title>\n      <link>")
+        xml.escape_text(mut b, it.link)
+        b.push_str("</link>\n      <guid isPermaLink=\"true\">")
+        xml.escape_text(mut b, it.guid)
+        b.push_str("</guid>\n")
+        if !it.pub_date.is_empty() {
+            b.push_str("      <pubDate>")
+            xml.escape_text(mut b, it.pub_date)
+            b.push_str("</pubDate>\n")
+        }
+        if !it.description.is_empty() {
+            b.push_str("      <description>")
+            xml.escape_text(mut b, it.description)
+            b.push_str("</description>\n")
+        }
+        b.push_str("    </item>\n")
+    }
+    b.push_str("  </channel>\n</rss>\n")
+    b.into_str_lossy()
+}
+
+pub fn posts_feed(site_title: str, site_desc: str, origin: str, site_path: str, posts: [Post]) -> str {
+    let items: Vec<RssItem> = []
+    for i in 0..posts.len() {
+        items.push(post_item(posts[i], origin))
+    }
+    let link = url_join(origin, site_path)
+    rss_xml(site_title, link, site_desc, items)
+}
