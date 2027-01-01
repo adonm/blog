@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 512" width="560" height="512" role="img" aria-labelledby="bfModelTitle" aria-describedby="bfModelDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" shape-rendering="geometricPrecision">
+  <title id="bfModelTitle">One default model across orchestrator and subagents, with effort variants and pinned workers</title>
+  <desc id="bfModelDesc">The orchestrator session runs build or plan on DeepSeek Flash 1214 at max effort and can be flipped to a stronger model via /models without affecting workers. General and explore subagents stay pinned to DeepSeek Flash 1214 at high and low effort with 60-step and 30-step caps. Title and summary stay pinned at low effort, compaction inherits the session model with a 40 percent buffer, and web search uses random failover.</desc>
+  <defs>
+    <marker id="bfModelArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#83a598"/>
+    </marker>
+  </defs>
+  <style>
+    .kicker { font-size: 26px; font-weight: 700; fill: #fabd2f; letter-spacing: 2.4px; }
+    .h1 { font-size: 32px; font-weight: 700; fill: #ebdbb2; }
+    .label { font-size: 19px; font-weight: 700; fill: #a89984; letter-spacing: 1.6px; }
+    .label-gold { font-size: 19px; font-weight: 700; fill: #fabd2f; letter-spacing: 1.6px; }
+    .title { font-size: 27px; font-weight: 700; fill: #ebdbb2; }
+    .title-sm { font-size: 21px; font-weight: 700; fill: #83a598; }
+    .sub { font-size: 19px; fill: #d5c4a1; }
+    .muted { font-size: 19px; fill: #a89984; }
+    .teal { font-size: 18px; font-weight: 700; fill: #83a598; }
+  </style>
+
+  <rect width="560" height="512" fill="#1d2021"/>
+
+  <text class="kicker" x="24" y="40">03 · ROUTING</text>
+  <text class="h1" x="24" y="82">One model, pinned workers</text>
+
+  <rect x="24" y="108" width="512" height="114" rx="14" fill="#282828" stroke="#fabd2f" stroke-width="2"/>
+  <text class="label-gold" x="44" y="138">ORCHESTRATOR</text>
+  <text class="muted" x="516" y="138" text-anchor="end">build · plan</text>
+  <text class="title" x="44" y="175">DeepSeek Flash 1214 · #max</text>
+  <text class="sub" x="44" y="205">flip via /models for a beefier lead</text>
+
+  <path d="M 148 222 V 252" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#bfModelArrow)"/>
+  <path d="M 412 222 V 252" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#bfModelArrow)"/>
+
+  <rect x="24" y="256" width="248" height="118" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
+  <text class="label" x="44" y="288">GENERAL</text>
+  <text class="title-sm" x="44" y="324">Flash 1214 #high</text>
+  <text class="sub" x="44" y="354">60 steps · edits</text>
+
+  <rect x="288" y="256" width="248" height="118" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
+  <text class="label" x="308" y="288">EXPLORE</text>
+  <text class="title-sm" x="308" y="324">Flash 1214 #low</text>
+  <text class="sub" x="308" y="354">30 steps · read-only</text>
+
+  <rect x="24" y="396" width="512" height="92" rx="14" fill="#32302f" stroke="#504945" stroke-width="1.5"/>
+  <text class="teal" x="44" y="432">title &amp; summary #low · compaction inherits</text>
+  <text class="sub" x="44" y="465">~98% cache · 40% buffer · random search</text>
+</svg>

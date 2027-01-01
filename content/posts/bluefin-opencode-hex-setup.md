@@ -1,5 +1,5 @@
 +++
-date = '2026-11-07'
+date = '2027-01-01'
 title = 'Bluefin, OpenCode, and Hex: Boring Host, Short Brief'
 tags = ["linux", "bluefin", "opencode", "hex", "ai", "wayland"]
 +++
@@ -57,7 +57,7 @@ Enable lingering (`loginctl enable-linger "$USER"`) so user services outlive des
 [OpenCode V2](https://opencode.ai/docs/instructions) reads `~/.config/opencode/AGENTS.md` alongside the project's instructions. I put my habits in the global file and leave build commands in the repo that uses them. The file stays strictly static — no dates, commit SHAs, or generated status — so every session keeps a warm token-0 prompt cache.
 
 <figure class="bluefin-figure">
-  <img src="/images/opencode-delegation-flow.svg" alt="Three steps in order: brief and delegate, exercise the change, commit locally. A separate dashed callout holds publishing back until someone asks." width="560" height="544" loading="lazy">
+  <img src="/images/opencode-delegation-flow.svg" alt="Three steps in order: brief and delegate with one writer per worktree and concise reports, exercise the change with tests and automations, commit and hand off after around two compactions. A dashed callout holds pushes to main and pull requests until asked." width="560" height="564" loading="lazy">
   <figcaption>I still have to say yes to a push.</figcaption>
 </figure>
 
@@ -108,6 +108,11 @@ Push checked commits to task branches regularly for backup and collaboration. Pu
 
 ### One model, one config
 
+<figure class="bluefin-figure">
+  <img src="/images/opencode-one-model-config.svg" alt="The orchestrator runs build or plan on DeepSeek Flash 1214 at max effort and can flip via /models to a beefier lead, while general and explore subagents stay pinned to DeepSeek Flash 1214 at high and low effort with step caps." width="560" height="512" loading="lazy">
+  <figcaption>Pin the workers so you can swap the orchestrator without blowing up the bill.</figcaption>
+</figure>
+
 For a while I ran a zoo of providers and flipped models mid-session depending on the mood. Looking at my own SQLite session DB cured me of that: switching models mid-thread busts the prompt cache and triggers giant cold compactions, and routing subagents to 1M-context frontier models quietly became two-thirds of my bill.
 
 Now I default everything to one fast, cheap 1M-context model — currently DeepSeek V4.1 Flash 1214 (`opencode-go/deepseek-v4.1-flash`) — and only vary reasoning effort (`#max` / `#high` / `#low`) and step budgets by agent role. It speaks native parallel tool calling and OpenCode's [Code Mode](https://anoma.ly/notes/codemode/) cleanly, holds ~98% prefix cache hits across long sessions, and lets me swap in whatever wins next quarter with a one-line edit:
@@ -151,6 +156,7 @@ A few deliberate choices hiding in those 25 lines:
 - **`compaction` inherits the session model** so summaries stay cache-warm instead of cold-reading half a million tokens. A percentage `"buffer": "40%"` compacts around ~600k on a 1M window (before context rot sets in) and scales automatically when a future model has a different window.
 - **`websearch.provider: "random"`** automatically fails over on HTTP 429s instead of letting parallel subagents hammer one rate-limited provider.
 - **`subagent_depth: 1`** plus `steps` caps prevent runaway recursive fan-out.
+- **Pinned subagents make upgrading the lead trivial.** Because `general`, `explore`, `title`, and `summary` are pinned explicitly, I can start a hard session with a beefier orchestrator via `/models` (or change just `agents.build.model`) and every spawned worker still stays on DeepSeek Flash 1214.
 - **Explicit `deny` rules** are the real safety floor when `cli.json` runs `permissions: "autoaccept"`, because `autoaccept` approves `ask` rules automatically.
 
 ### Keep the primary session focused
