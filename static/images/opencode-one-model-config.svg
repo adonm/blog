@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 448" width="680" height="448" role="img" aria-labelledby="routeTitle" aria-describedby="routeDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="routeTitle">One default model with role-based reasoning effort and pinned subagent workers</title>
-  <desc id="routeDesc">The orchestrator runs build or plan on DeepSeek V4.1 Flash 1214 at max effort and can switch dynamically via /models to a stronger lead while compaction inherits the session model. Three pinned lanes stay on DeepSeek V4.1 Flash 1214: general at high effort with a 60-step cap, explore at low effort with a 30-step cap, and title plus summary at low effort. Guardrails show 98 percent prefix cache, 40 percent compaction buffer, subagent depth 1, and random search failover.</desc>
+  <desc id="routeDesc">The orchestrator runs build or plan on DeepSeek V4.1 Flash 1214 at max effort and can switch dynamically via /models to a stronger lead while compaction inherits the session model. Three pinned lanes stay on DeepSeek V4.1 Flash 1214: general at high effort, explore at low effort, and title plus summary at low effort. Guardrails show 98 percent prefix cache, 40 percent compaction buffer, subagent depth 1, and random search failover.</desc>
   <defs>
     <pattern id="routeGrid" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="1" fill="#32302f"/>
@@ -64,7 +64,7 @@
   <rect x="156" y="258" width="54" height="22" rx="6" fill="#243133" stroke="#83a598" stroke-opacity="0.5"/>
   <text class="mono pill" x="183" y="273" text-anchor="middle" fill="#83a598">#high</text>
   <text class="wtitle" x="44" y="305">Flash 1214</text>
-  <text class="wsub" x="44" y="328">60-step cap · edits</text>
+  <text class="wsub" x="44" y="328">Edits, tests &amp; review</text>
   <text class="wsub" x="44" y="346">Pinned on spawn</text>
 
   <!-- Worker 2: Explore -->
@@ -73,7 +73,7 @@
   <rect x="374" y="258" width="50" height="22" rx="6" fill="#233025" stroke="#8ec07c" stroke-opacity="0.5"/>
   <text class="mono pill" x="399" y="273" text-anchor="middle" fill="#8ec07c">#low</text>
   <text class="wtitle" x="258" y="305">Flash 1214</text>
-  <text class="wsub" x="258" y="328">30-step cap · search</text>
+  <text class="wsub" x="258" y="328">Code &amp; web recon</text>
   <text class="wsub" x="258" y="346">Read-only subagent</text>
 
   <!-- Worker 3: Maintenance -->

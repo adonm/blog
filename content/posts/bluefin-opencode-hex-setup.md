@@ -92,11 +92,11 @@ Push checked commits to task branches regularly for backup and collaboration. Pu
 My own session database cured me of multi-model routing Tetris: switching models mid-thread busts the prompt cache, and unpinned subagents on frontier models quietly ate two-thirds of my bill.
 
 <figure class="bluefin-figure">
-  <img src="/images/opencode-one-model-config.svg" alt="Orchestrator build and plan default to DeepSeek V4.1 Flash 1214 at max effort and can flip dynamically via /models to a beefier lead, while general (#high, 60 steps), explore (#low, 30 steps), and title/summary (#low) stay pinned to Flash 1214." width="680" height="448" loading="lazy">
+  <img src="/images/opencode-one-model-config.svg" alt="Orchestrator build and plan default to DeepSeek V4.1 Flash 1214 at max effort and can flip dynamically via /models to a beefier lead, while general (#high), explore (#low), and title/summary (#low) stay pinned to Flash 1214." width="680" height="448" loading="lazy">
   <figcaption>Pin the workers so flipping the lead model stays cheap.</figcaption>
 </figure>
 
-Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v4.1-flash`) with reasoning effort and step caps tuned per role. It speaks native parallel tools and [Code Mode](https://anoma.ly/notes/codemode/), holds ~98% cache hits, and swaps cleanly in one edit when something better lands:
+Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v4.1-flash`) with reasoning effort tuned per role. It speaks native parallel tools and [Code Mode](https://anoma.ly/notes/codemode/), holds ~98% cache hits, and swaps cleanly in one edit when something better lands:
 
 ```jsonc
 {
@@ -106,8 +106,8 @@ Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v
   "agents": {
     "build":   { "model": "opencode-go/deepseek-v4.1-flash#max" },
     "plan":    { "model": "opencode-go/deepseek-v4.1-flash#max" },
-    "general": { "model": "opencode-go/deepseek-v4.1-flash#high", "steps": 60 },
-    "explore": { "model": "opencode-go/deepseek-v4.1-flash#low",  "steps": 30 },
+    "general": { "model": "opencode-go/deepseek-v4.1-flash#high" },
+    "explore": { "model": "opencode-go/deepseek-v4.1-flash#low" },
     "title":   { "model": "opencode-go/deepseek-v4.1-flash#low" },
     "summary": { "model": "opencode-go/deepseek-v4.1-flash#low" }
   },
