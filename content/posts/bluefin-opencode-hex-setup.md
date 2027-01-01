@@ -4,70 +4,51 @@ title = 'Bluefin, OpenCode, and Hex: Boring Host, Short Brief'
 tags = ["linux", "bluefin", "opencode", "hex", "ai", "wayland"]
 +++
 
-I'm good at turning “install a compiler” into “fiddle with my Linux setup.” I used to hide the fiddling inside a Debian Distrobox; eventually even the container turned out to be one moving part too many. [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stays stock, [mise](https://mise.jdx.dev/) and [OpenCode V2](https://opencode.ai/docs/) live in `$HOME` behind `systemd --user`, Hex stays on the desktop, and OpenCode gets a short `AGENTS.md` plus one default model everywhere.
+I'm good at turning “install a compiler” into “rebuild my Linux setup.” Keeping [Bluefin DX](https://docs.projectbluefin.io/bluefin-dx) stock stops me from breaking the OS. Everything I tinker with lives in `$HOME`: [mise](https://mise.jdx.dev/) for toolchains, [OpenCode V2](https://opencode.ai/docs/) and headless Firefox behind `systemd --user`, [Hex](https://anoma.ly/hex) on the desktop, and one fast default model across the lot.
 
 ## 1. Keep the host boring
 
-I run `ghcr.io/ublue-os/bluefin-dx:stable` without layering any `rpm-ostree` packages. Bluefin handles the Wayland desktop, PipeWire, Vulkan, Flatpaks, and atomic updates.
-
-Everything I actually tinker with lives in `$HOME`: `mise` supplies Rust, Go, Node, Python, and `gh`; Linuxbrew fills the remaining gaps (like LLVM); and OpenCode runs as a background `systemd --user` service.
+Bluefin DX (`ghcr.io/ublue-os/bluefin-dx:stable`) handles Wayland, PipeWire, Vulkan, Flatpaks, and atomic updates with zero layered `rpm-ostree` packages. Toolchains (`mise` plus Linuxbrew for LLVM) and OpenCode live in `$HOME`.
 
 <figure class="bluefin-figure">
-  <img src="/images/bluefin-opencode-hex-architecture.svg" alt="Bluefin DX and Hex run on the desktop, OpenCode with mise and headless Firefox run as systemd user services, and everything shares one home directory that is not a sandbox." width="560" height="480">
+  <img src="/images/bluefin-opencode-hex-architecture.svg" alt="Stock Bluefin DX desktop with Hex on the left and OpenCode V2 plus headless Firefox as systemd user services on the right, both sharing $HOME which is not a sandbox." width="680" height="432">
   <figcaption>One boring host, user services in <code>$HOME</code>. Still not a sandbox.</figcaption>
 </figure>
-
-Install `mise` and OpenCode V2 into `$HOME`:
 
 ```bash
 curl -fsSL https://mise.run | sh
 "$HOME/.local/bin/mise" use -g rust go node python gh
 curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
-"$HOME/.opencode/bin/opencode" --version
+loginctl enable-linger "$USER"
 ```
 
-Run the shared OpenCode server as a user service (`~/.config/systemd/user/opencode-service.service`) and put your toolchain directories right in its `PATH`:
+Run OpenCode as a user service (`~/.config/systemd/user/opencode-service.service`) with every toolchain path baked into `PATH`:
 
 ```ini
-[Unit]
-Description=OpenCode background server
-After=network-online.target
-Wants=network-online.target
-
 [Service]
 Type=simple
 Environment="PATH=%h/.local/bin:%h/.blood/bin:%h/.opencode/bin:%h/.local/share/mise/shims:/home/linuxbrew/.linuxbrew/opt/llvm/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin"
 ExecStart=%h/.opencode/bin/opencode serve --service
 Restart=on-failure
-RestartSec=5s
-
-[Install]
-WantedBy=default.target
 ```
 
-Two small lessons from my own logs:
+Two fixes that immediately paid off in my logs:
 
-1. **Bake tool paths into the service `PATH`.** Before I did that, subagents prefixed hundreds of shell commands with `export PATH=...` just to find `clang` or `blood`.
-2. **Never let a daily upgrade timer `try-restart` the service.** I had a systemd timer upgrading the CLI and immediately restarting `opencode-service.service`, which sent `SIGTERM` straight into active Code Mode scripts and background shells. Now the timer installs the binary and fires `notify-send`; I run `/restart` inside OpenCode when things are idle so it hands running shells over cleanly.
-
-Enable lingering (`loginctl enable-linger "$USER"`) so user services outlive desktop lock and logout. Everything still shares `$HOME`, so a bad command can still wreck my checkout. This isn't a sandbox.
+- **Bake `PATH` into the service unit** so subagents stop prefixing hundreds of shell commands with `export PATH=...`.
+- **Don't restart the service from an upgrade timer.** My daily timer installs the binary and fires `notify-send`; I run `/restart` in OpenCode when idle so active jobs hand off cleanly instead of eating `SIGTERM`.
 
 ## 2. Keep the brief short
 
-[OpenCode V2](https://opencode.ai/docs/instructions) reads `~/.config/opencode/AGENTS.md` alongside the project's instructions. I put my habits in the global file and leave build commands in the repo that uses them. The file stays strictly static — no dates, commit SHAs, or generated status — so every session keeps a warm token-0 prompt cache.
+OpenCode reads `~/.config/opencode/AGENTS.md` alongside repo instructions. Keeping it static — no dates, commit SHAs, or generated state — preserves a warm token-0 prompt cache.
 
 <figure class="bluefin-figure">
-  <img src="/images/opencode-delegation-flow.svg" alt="Three steps in order: brief and delegate with one writer per worktree and concise reports, exercise the change with tests and automations, commit and hand off after around two compactions. A dashed callout holds pushes to main and pull requests until asked." width="560" height="564" loading="lazy">
-  <figcaption>I still have to say yes to a push.</figcaption>
+  <img src="/images/opencode-delegation-flow.svg" alt="Three-stage workflow: brief and delegate with one writer per worktree and concise reports, exercise with the smallest real test and CI automations, commit locally and hand off after around two compactions. A dashed human gate holds pushing to main, PRs, and deploys until asked." width="680" height="426" loading="lazy">
+  <figcaption>Task branches for backup; main and PRs still wait for a yes.</figcaption>
 </figure>
 
-The subagent didn't sit through the conversation that got me here. I write down the goal, the scope, what not to touch, and how I'll know it's done. Substantial work that can be finished and checked on its own goes out by default. The main session keeps intent, scope, and tradeoffs, holds the tightly coupled work and anything rolling out to several places at once, and does the final verification. If the follow-up is one small reversible edit, I do it myself; the handoff costs more than the edit. Sometimes writing the brief is when I find out I don't know what I want yet.
+The rule is simple: write down the goal, scope, constraints, and a real check that can fail. Keep writes single-threaded per worktree, cap subagent replies at ≤1,500 tokens (spill logs to `/tmp/opencode/`), use OpenCode `automations` instead of `shell` + `sleep` for CI, and start a fresh session with `/handoff` after ~2 compactions rather than nursing a multi-day thread.
 
-Then I want a check that could actually fail. Run the test, try the command, or open the page. Tell me what passed, failed, or didn't run. Make small local commits once the checks pass on that revision.
-
-Checked commits can go to task branches for backup, while pushing to `main`, opening or merging PRs, or posting PR comments still waits until I ask. A push to this blog's `main` publishes it. If I'm going to publish a sentence I regret, I'd like to do it myself.
-
-If I keep catching the same bug, a test has a better shot than another line in `AGENTS.md`. A type or lint rule will do, too. Lauren Tan makes the case in [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g).
+If I keep catching the same mistake, a test or lint rule beats another line in `AGENTS.md` (Lauren Tan's [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g)).
 <details class="bluefin-details">
 <summary>Read the exact 30-line <code>AGENTS.md</code></summary>
 
@@ -106,16 +87,16 @@ Push checked commits to task branches regularly for backup and collaboration. Pu
 
 </details>
 
-### One model, one config
+### One model, pinned workers
+
+My own session database cured me of multi-model routing Tetris: switching models mid-thread busts the prompt cache, and unpinned subagents on frontier models quietly ate two-thirds of my bill.
 
 <figure class="bluefin-figure">
-  <img src="/images/opencode-one-model-config.svg" alt="The orchestrator runs build or plan on DeepSeek Flash 1214 at max effort and can flip via /models to a beefier lead, while general and explore subagents stay pinned to DeepSeek Flash 1214 at high and low effort with step caps." width="560" height="512" loading="lazy">
-  <figcaption>Pin the workers so you can swap the orchestrator without blowing up the bill.</figcaption>
+  <img src="/images/opencode-one-model-config.svg" alt="Orchestrator build and plan default to DeepSeek V4.1 Flash 1214 at max effort and can flip dynamically via /models to a beefier lead, while general (#high, 60 steps), explore (#low, 30 steps), and title/summary (#low) stay pinned to Flash 1214." width="680" height="448" loading="lazy">
+  <figcaption>Pin the workers so flipping the lead model stays cheap.</figcaption>
 </figure>
 
-For a while I ran a zoo of providers and flipped models mid-session depending on the mood. Looking at my own SQLite session DB cured me of that: switching models mid-thread busts the prompt cache and triggers giant cold compactions, and routing subagents to 1M-context frontier models quietly became two-thirds of my bill.
-
-Now I default everything to one fast, cheap 1M-context model — currently DeepSeek V4.1 Flash 1214 (`opencode-go/deepseek-v4.1-flash`) — and only vary reasoning effort (`#max` / `#high` / `#low`) and step budgets by agent role. It speaks native parallel tool calling and OpenCode's [Code Mode](https://anoma.ly/notes/codemode/) cleanly, holds ~98% prefix cache hits across long sessions, and lets me swap in whatever wins next quarter with a one-line edit:
+Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v4.1-flash`) with reasoning effort and step caps tuned per role. It speaks native parallel tools and [Code Mode](https://anoma.ly/notes/codemode/), holds ~98% cache hits, and swaps cleanly in one edit when something better lands:
 
 ```jsonc
 {
@@ -130,17 +111,9 @@ Now I default everything to one fast, cheap 1M-context model — currently DeepS
     "title":   { "model": "opencode-go/deepseek-v4.1-flash#low" },
     "summary": { "model": "opencode-go/deepseek-v4.1-flash#low" }
   },
-  "compaction": {
-    "auto": true,
-    "background": true,
-    "buffer": "40%",
-    "keep": { "tokens": 24000 }
-  },
+  "compaction": { "auto": true, "background": true, "buffer": "40%", "keep": { "tokens": 24000 } },
   "websearch": { "provider": "random" },
-  "experimental": {
-    "full_codemode": true,
-    "subagent_depth": 1
-  },
+  "experimental": { "full_codemode": true, "subagent_depth": 1 },
   "permissions": [
     { "action": "shell", "resource": "git push * --force*", "effect": "deny" },
     { "action": "shell", "resource": "git push * -f*",      "effect": "deny" },
@@ -151,47 +124,16 @@ Now I default everything to one fast, cheap 1M-context model — currently DeepS
 }
 ```
 
-A few deliberate choices hiding in those 25 lines:
+- **Flip the lead anytime:** switching a session via `/models` (before turn 1 for a clean cache) upgrades the orchestrator and its `compaction` while every pinned subagent stays on Flash 1214.
+- **`buffer: "40%"`** compacts around ~600k on 1M before context rot sets in and scales automatically to future windows.
+- **`websearch.provider: "random"`** fails over on HTTP 429 bursts; explicit **`deny`** rules hold even when `cli.json` runs `autoaccept`.
+- **`/handoff`** (`~/.config/opencode/commands/handoff.md`) writes a ≤1,200-token `.opencode/handoff.md` (goal, constraints, state, `path:line` refs, verify command, next step) so retiring a long thread takes one command.
 
-- **`compaction` inherits the session model** so summaries stay cache-warm instead of cold-reading half a million tokens. A percentage `"buffer": "40%"` compacts around ~600k on a 1M window (before context rot sets in) and scales automatically when a future model has a different window.
-- **`websearch.provider: "random"`** automatically fails over on HTTP 429s instead of letting parallel subagents hammer one rate-limited provider.
-- **`subagent_depth: 1`** plus `steps` caps prevent runaway recursive fan-out.
-- **Pinned subagents make upgrading the lead trivial.** Because `general`, `explore`, `title`, and `summary` are pinned explicitly, I can start a hard session with a beefier orchestrator via `/models` (or change just `agents.build.model`) and every spawned worker still stays on DeepSeek Flash 1214.
-- **Explicit `deny` rules** are the real safety floor when `cli.json` runs `permissions: "autoaccept"`, because `autoaccept` approves `ask` rules automatically.
+### Skills stay out of the way
 
-### Keep the primary session focused
+Skills live under `~/.config/opencode/skills/<id>/SKILL.md` (plus `~/.agents/skills/` and `.opencode/skills/`). Only `name` and `description` enter the default prompt; manual workflows set `metadata.opencode/autoinvoke: false` so they stay hidden until I type `@skill-id`, and bulky reference tables sit in `references/` on demand.
 
-I send `explore` (`#low`) to trace something read-only, or to review a change without touching it. I want paths and evidence back, not all the `grep` output. `general` (`#high`) owns a self-contained package: find it, change it, verify it, commit it locally. I reuse the same worker for revisions instead of spawning duplicates. Readers can share a stable checkout; writers get separate [git worktrees](https://git-scm.com/docs/git-worktree), one writer per worktree, plus their own ports or databases if they'd otherwise collide.
-
-Three habits that cut my compaction churn more than any plugin:
-
-1. **Cap subagent reports.** Unbounded subagent replies were hitting 60–105 KB and triggering back-to-back parent compactions. Workers now return ≤1,500 tokens (status, `file:line`, commands + exit codes) and spill verbose logs or diffs to `/tmp/opencode/`.
-2. **Use OpenCode `automations` for waits.** Polling CI or ArgoCD with `shell` + `sleep` burns turns and context; a zero-token automation watches status and only wakes the session when something finishes or fails.
-3. **Retire threads early with `/handoff`.** Multi-day threads that compact twenty times drift anyway. I dropped a 10-line command at `~/.config/opencode/commands/handoff.md` so starting a clean session takes one command:
-
-```markdown
----
-description: Write a compact .opencode/handoff.md checkpoint so a fresh session can continue cleanly
----
-
-Write a concise handoff checkpoint to `.opencode/handoff.md` (≤1,200 tokens) covering:
-- **Goal & constraints:** non-negotiable requirements and anything not to touch
-- **Current state:** verified changes, commits/branches, and what still fails or remains
-- **Key decisions:** tradeoffs made and rejected paths so the next session does not retry them
-- **Key files:** exact `path:line` pointers (no pasted file dumps)
-- **Verify command:** exact smallest command to prove current state
-- **Next step:** concrete first action for the next session
-
-If `$ARGUMENTS` is provided, focus the handoff on: $ARGUMENTS
-```
-
-### Skills are files
-
-The `Browser & UI` section of `AGENTS.md` points at skills. A skill is just a folder under `~/.config/opencode/skills/` with a `SKILL.md` in it (with `~/.agents/skills/` for cross-agent tool skills and `.opencode/skills/` for repo-local ones). The frontmatter carries a `name` and a `description`, and that pair is all OpenCode puts in front of the model. The body arrives only when the agent calls the `skill` tool with the folder's ID, and explicit-only skills set `metadata.opencode/autoinvoke: false` so manual workflows (like publishing this post, running disk cleanup, or checking weekly updates) stay out of every turn's prompt until I ask for `@skill-id`.
-
-Big reference tables and install scripts sit in `references/` next to `SKILL.md` so they load only when needed instead of padding every session that touches the skill. Mine are mostly global because I want the same habits in every checkout.
-
-`standalone-ui` is short enough to paste whole. I load it when a repo has no front end and I'm about to invent one:
+`standalone-ui` is small enough to paste whole:
 
 ```markdown
 ---
@@ -212,9 +154,7 @@ Use these when adding a UI or report to a repo that has no established front-end
 Verify that the page opens standalone, headings form a meaningful hierarchy, controls work by keyboard, and assets load.
 ```
 
-The `unattended-browser` skill is longer and mostly mine, so here's the summary instead of the file. I switched from headless Chrome to a dedicated **native headless Firefox** service (`headless-firefox.service`, WebDriver BiDi) driven through Anomaly's `browse` MCP (`execute`/`status`/`tabs`) because it survives GNOME Wayland screen lock with no container or VNC plumbing. OpenCode's built-in desktop browser stays available for interactive previews and workspace files, while unattended logins stay on the pinned `firefox` profile. Credentials never enter the prompt or transcript: a local helper streams username, password, and live TOTP from an age-backed password store straight into `browse execute` on stdin.
-
-A portable version, minus my machine's names:
+For unattended logins, `headless-firefox.service` runs native headless Firefox over WebDriver BiDi — it survives GNOME Wayland screen lock without container or VNC plumbing — driven via Anomaly's `browse` MCP while OpenCode's desktop browser handles local previews. Credentials stream from an age-backed password store into `browse execute` on stdin so secrets never hit the transcript. A portable version:
 
 ```markdown
 ---
@@ -223,30 +163,24 @@ description: Sign in with Anomaly browse against headless Firefox using a local 
 ---
 
 1. Confirm the pinned headless `firefox` browser with `status`, then pass its id when opening tabs.
-2. Stream credentials and TOTP from the local password store directly into `execute` via stdin so secrets never appear in argv or the transcript.
-3. On push MFA, a passkey, or a captcha, stop and ask the person to approve instead of looping.
+2. Stream credentials and TOTP from the local password store directly into `execute` via stdin so secrets stay out of argv and the transcript.
+3. On push MFA, a passkey, or a captcha, stop and ask the person to finish instead of looping.
 4. Snapshot after the redirect to verify the signed-in view instead of assuming the click worked.
 ```
 
-The value isn't the prose. It's that the agent stops asking which browser I meant, stops dying when my screen locks, and stops pasting my password into the transcript.
-
-**Prior art.** I borrowed most of it: [Carson Gross's Grug](https://grugbrain.dev/), [Locality of Behavior](https://htmx.org/essays/locality-of-behaviour/), [Chesterton's fence](https://en.wikipedia.org/wiki/G._K._Chesterton#Chesterton's_fence), [Mitchell Hashimoto](https://mitchellh.com/writing) on small increments, and Casey Muratori's [Semantic Compression](https://caseymuratori.com/blog_0015) on starting with concrete code.
+**Prior art:** [Grug](https://grugbrain.dev/), [Locality of Behavior](https://htmx.org/essays/locality-of-behaviour/), [Chesterton's fence](https://en.wikipedia.org/wiki/G._K._Chesterton#Chesterton's_fence), [Mitchell Hashimoto](https://mitchellh.com/writing), and Casey Muratori's [Semantic Compression](https://caseymuratori.com/blog_0015).
 
 ## 3. Keep the audio local
 
 <figure class="bluefin-figure">
-  <img src="/images/hex-voice-pipeline.svg" alt="Hex transcribes microphone audio on the device. Hex can paste the transcript into the focused app; only text can go to a remote model if you rewrite or submit it." width="560" height="656" loading="lazy">
-  <figcaption>Hex does the listening. A remote model only gets text.</figcaption>
+  <img src="/images/hex-voice-pipeline.svg" alt="Local voice pipeline inside an on-device boundary: microphone on F8 feeds Hex running Parakeet and Silero VAD, pasting plain text into the focused app. Crossing the dashed boundary to an optional remote model sends text only, never audio." width="680" height="374" loading="lazy">
+  <figcaption>Hex transcribes locally; remote models only ever see text.</figcaption>
 </figure>
-
-Install [Hex](https://anoma.ly/hex) on the **host**, then open it from the app launcher:
 
 ```bash
 curl -fsSL https://anoma.ly/hex/files/install-linux.sh | sh
 ```
 
-[Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) runs on my Vulkan iGPU. [Silero VAD](https://github.com/snakers4/silero-vad) detects speech, and I use [Labs](https://github.com/anomalyco/hex/blob/dev/docs/features/labs.md) for spoken formatting and filler-word removal. I bound `F8`; [Hex defaults to `Ctrl+Alt+Space` on GNOME](https://github.com/anomalyco/hex/blob/dev/docs/linux.md#shortcuts).
+[Hex](https://anoma.ly/hex) runs [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) on my Vulkan iGPU with [Silero VAD](https://github.com/snakers4/silero-vad) and [Labs](https://github.com/anomalyco/hex/blob/dev/docs/features/labs.md) cleanup, bound to `F8` (default `Ctrl+Alt+Space` on GNOME). Audio stays on the machine; only text leaves if I paste or submit it to a remote model.
 
-Hex transcribes on-device. The audio stays here. If I use a remote model to rewrite a dictation or submit it to one in OpenCode, that model gets the transcript.
-
-Dictation makes it easier to write a long prompt. I'm trying not to take that as encouragement.
+Dictation makes it easier to ramble into a prompt. I'm trying not to take that as encouragement.

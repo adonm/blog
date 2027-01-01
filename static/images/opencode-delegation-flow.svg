@@ -1,53 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 564" width="560" height="564" role="img" aria-labelledby="bfFlowTitle" aria-describedby="bfFlowDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" shape-rendering="geometricPrecision">
-  <title id="bfFlowTitle">Brief, check, and handoff, with main and pull requests held for an explicit yes</title>
-  <desc id="bfFlowDesc">Three steps run in order. Brief and delegate with one writer per worktree and concise reports under 1,500 tokens. Exercise the change with the smallest real test and use automations for CI waits. Commit locally and hand off to a fresh session after around two compactions. A dashed callout shows task branches are fine for backup while pushing to main, opening pull requests, and deploying wait for an explicit yes.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 426" width="680" height="426" role="img" aria-labelledby="flowTitle" aria-describedby="flowDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="flowTitle">Three-stage workflow of brief, verify, and commit with a human approval gate before publishing</title>
+  <desc id="flowDesc">Stage 1 briefs and delegates with one writer per worktree and concise reports under 1,500 tokens. Stage 2 verifies with the smallest real test and uses automations instead of shell sleep loops. Stage 3 commits locally to task branches and hands off to a fresh session after around two compactions. A dashed human approval gate holds pushing to main, opening or merging PRs, and deploying until explicitly asked.</desc>
   <defs>
-    <marker id="bfFlowArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#fabd2f"/>
+    <pattern id="flowGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#32302f"/>
+    </pattern>
+    <marker id="flowArrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fabd2f"/>
+    </marker>
+    <marker id="flowArrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a89984"/>
     </marker>
   </defs>
   <style>
-    .kicker { font-size: 26px; font-weight: 700; fill: #fabd2f; letter-spacing: 2.4px; }
-    .h1 { font-size: 34px; font-weight: 700; fill: #ebdbb2; }
-    .step { font-size: 30px; font-weight: 700; fill: #ebdbb2; }
-    .step-sub { font-size: 20px; fill: #a89984; }
-    .num { font-size: 26px; font-weight: 700; fill: #fabd2f; }
-    .callout { font-size: 28px; font-weight: 700; fill: #ebdbb2; }
-    .callout-sub { font-size: 20px; fill: #d5c4a1; }
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', monospace; }
+    .kicker { font-size: 13px; font-weight: 700; letter-spacing: 1.8px; fill: #a89984; }
+    .h1 { font-size: 24px; font-weight: 700; fill: #ebdbb2; }
+    .stepTitle { font-size: 18px; font-weight: 700; fill: #ebdbb2; }
+    .gateTitle { font-size: 17.5px; font-weight: 700; fill: #ebdbb2; }
+    .bullet { font-size: 13.5px; fill: #d5c4a1; }
+    .gateSub { font-size: 13px; fill: #a89984; }
+    .pill { font-size: 12px; font-weight: 600; }
   </style>
 
-  <rect width="560" height="564" fill="#1d2021"/>
+  <rect width="680" height="426" rx="16" fill="#191b1c"/>
+  <rect width="680" height="426" rx="16" fill="url(#flowGrid)"/>
+  <rect x="0.75" y="0.75" width="678.5" height="424.5" rx="15.25" fill="none" stroke="#3c3836" stroke-width="1.5"/>
 
-  <text class="kicker" x="24" y="40">02 · WORKFLOW</text>
-  <text class="h1" x="24" y="82">Brief, check, handoff</text>
+  <rect x="28" y="24" width="34" height="22" rx="6" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.45"/>
+  <text class="mono" x="45" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fabd2f">02</text>
+  <text class="kicker" x="72" y="39">WORKFLOW</text>
+  <text class="h1" x="28" y="76">Brief, verify, hand off</text>
 
-  <rect x="24" y="108" width="512" height="84" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
-  <circle cx="66" cy="150" r="18" fill="#3c3836" stroke="#fabd2f" stroke-width="2"/>
-  <text class="num" x="66" y="158" text-anchor="middle">1</text>
-  <text class="step" x="100" y="144">Brief and delegate</text>
-  <text class="step-sub" x="100" y="175">one writer/worktree · ≤1.5k report</text>
-
-  <path d="M 66 192 V 210" fill="none" stroke="#fabd2f" stroke-width="2" marker-end="url(#bfFlowArrow)"/>
-
-  <rect x="24" y="216" width="512" height="84" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
-  <circle cx="66" cy="258" r="18" fill="#3c3836" stroke="#fabd2f" stroke-width="2"/>
-  <text class="num" x="66" y="266" text-anchor="middle">2</text>
-  <text class="step" x="100" y="252">Exercise the change</text>
-  <text class="step-sub" x="100" y="283">smallest test · automations for CI</text>
-
-  <path d="M 66 300 V 318" fill="none" stroke="#fabd2f" stroke-width="2" marker-end="url(#bfFlowArrow)"/>
-
-  <rect x="24" y="324" width="512" height="84" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
-  <circle cx="66" cy="366" r="18" fill="#3c3836" stroke="#fabd2f" stroke-width="2"/>
-  <text class="num" x="66" y="374" text-anchor="middle">3</text>
-  <text class="step" x="100" y="360">Commit and /handoff</text>
-  <text class="step-sub" x="100" y="391">small commits · reset after ~2 compacts</text>
-
-  <rect x="24" y="444" width="512" height="96" rx="14" fill="#282828" stroke="#fabd2f" stroke-width="2" stroke-dasharray="7 6" stroke-opacity=".65"/>
-  <g fill="none" stroke="#fabd2f" stroke-width="2" stroke-linecap="round">
-    <rect x="54" y="489" width="24" height="16" rx="3"/>
-    <path d="M 58 489 v-7 a8 8 0 0 1 16 0 v7"/>
+  <rect x="28" y="100" width="192" height="178" rx="14" fill="#232425" stroke="#45403d" stroke-width="1.5"/>
+  <rect x="44" y="116" width="34" height="34" rx="9" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.5"/>
+  <g fill="none" stroke="#fabd2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 55 126 h 12 M 55 132 h 12 M 55 138 h 8"/>
   </g>
-  <text class="callout" x="100" y="484">Main and PRs wait for yes</text>
-  <text class="callout-sub" x="100" y="516">task branches ok · publish on request</text>
+  <text class="mono" x="202" y="137" text-anchor="end" font-size="12" font-weight="700" fill="#fabd2f">STEP 1</text>
+  <text class="stepTitle" x="44" y="176">Brief &amp; delegate</text>
+  <circle cx="49" cy="202" r="2.5" fill="#fabd2f"/>
+  <text class="bullet" x="59" y="206">1 writer per worktree</text>
+  <circle cx="49" cy="227" r="2.5" fill="#fabd2f"/>
+  <text class="bullet" x="59" y="231">≤1.5k token reports</text>
+  <circle cx="49" cy="252" r="2.5" fill="#fabd2f"/>
+  <text class="bullet" x="59" y="256">logs → /tmp/opencode</text>
+
+  <path d="M 220 189 H 236" fill="none" stroke="#fabd2f" stroke-width="2" marker-end="url(#flowArrowGold)"/>
+
+  <rect x="244" y="100" width="192" height="178" rx="14" fill="#232425" stroke="#45403d" stroke-width="1.5"/>
+  <rect x="260" y="116" width="34" height="34" rx="9" fill="#243133" stroke="#83a598" stroke-opacity="0.5"/>
+  <g fill="none" stroke="#83a598" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="277" cy="133" r="8.5"/>
+    <path d="M 273.5 133.2 L 276 135.8 L 281 130.4"/>
+  </g>
+  <text class="mono" x="418" y="137" text-anchor="end" font-size="12" font-weight="700" fill="#83a598">STEP 2</text>
+  <text class="stepTitle" x="260" y="176">Exercise it</text>
+  <circle cx="265" cy="202" r="2.5" fill="#83a598"/>
+  <text class="bullet" x="275" y="206">Smallest real test</text>
+  <circle cx="265" cy="227" r="2.5" fill="#83a598"/>
+  <text class="bullet" x="275" y="231">Automations for CI</text>
+  <circle cx="265" cy="252" r="2.5" fill="#83a598"/>
+  <text class="bullet" x="275" y="256">No shell + sleep</text>
+
+  <path d="M 436 189 H 452" fill="none" stroke="#fabd2f" stroke-width="2" marker-end="url(#flowArrowGold)"/>
+
+  <rect x="460" y="100" width="192" height="178" rx="14" fill="#232425" stroke="#45403d" stroke-width="1.5"/>
+  <rect x="476" y="116" width="34" height="34" rx="9" fill="#233025" stroke="#8ec07c" stroke-opacity="0.5"/>
+  <g fill="none" stroke="#8ec07c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="493" cy="133" r="4"/>
+    <path d="M 484 133 H 489 M 497 133 H 502"/>
+  </g>
+  <text class="mono" x="634" y="137" text-anchor="end" font-size="12" font-weight="700" fill="#8ec07c">STEP 3</text>
+  <text class="stepTitle" x="476" y="176">Commit &amp; reset</text>
+  <circle cx="481" cy="202" r="2.5" fill="#8ec07c"/>
+  <text class="bullet" x="491" y="206">Small local commits</text>
+  <circle cx="481" cy="227" r="2.5" fill="#8ec07c"/>
+  <text class="bullet" x="491" y="231">Task branch backup</text>
+  <circle cx="481" cy="252" r="2.5" fill="#8ec07c"/>
+  <text class="bullet" x="491" y="256">/handoff ~2 compacts</text>
+
+  <path d="M 556 278 V 306" fill="none" stroke="#a89984" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#flowArrowMuted)"/>
+
+  <rect x="28" y="314" width="624" height="84" rx="14" fill="#24221e" stroke="#fabd2f" stroke-width="1.8" stroke-dasharray="7 5" stroke-opacity="0.75"/>
+  <rect x="44" y="337" width="38" height="38" rx="10" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.55"/>
+  <g fill="none" stroke="#fabd2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="55" y="355" width="16" height="12" rx="2.5"/>
+    <path d="M 58.5 355 v -4.5 a 4.5 4.5 0 0 1 9 0 v 4.5"/>
+  </g>
+  <text class="gateTitle" x="96" y="350">Publish only on request</text>
+  <text class="gateSub" x="96" y="372">Task branches are automatic; these wait for yes:</text>
+
+  <rect x="454" y="330" width="90" height="24" rx="6" fill="#322d22" stroke="#fabd2f" stroke-opacity="0.35"/>
+  <text class="mono pill" x="499" y="346" text-anchor="middle" fill="#fabd2f">push main</text>
+
+  <rect x="552" y="330" width="84" height="24" rx="6" fill="#322d22" stroke="#fabd2f" stroke-opacity="0.35"/>
+  <text class="mono pill" x="594" y="346" text-anchor="middle" fill="#fabd2f">open PR</text>
+
+  <rect x="454" y="362" width="90" height="24" rx="6" fill="#322d22" stroke="#fabd2f" stroke-opacity="0.35"/>
+  <text class="mono pill" x="499" y="378" text-anchor="middle" fill="#fabd2f">PR review</text>
+
+  <rect x="552" y="362" width="84" height="24" rx="6" fill="#322d22" stroke="#fabd2f" stroke-opacity="0.35"/>
+  <text class="mono pill" x="594" y="378" text-anchor="middle" fill="#fabd2f">deploy</text>
 </svg>

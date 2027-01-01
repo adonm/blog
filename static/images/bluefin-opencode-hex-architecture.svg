@@ -1,59 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480" role="img" aria-labelledby="bfArchTitle" aria-describedby="bfArchDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" shape-rendering="geometricPrecision">
-  <title id="bfArchTitle">A stock Bluefin host with Hex on the desktop and OpenCode plus headless Firefox as user services</title>
-  <desc id="bfArchDesc">Bluefin DX stays stock and atomic on the desktop with Hex handling local voice input. OpenCode, mise toolchains, and headless Firefox run as systemd user services. Everything shares one home directory, which is convenient and is not a sandbox.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 432" width="680" height="432" role="img" aria-labelledby="archTitle" aria-describedby="archDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="archTitle">Stock Bluefin DX desktop and systemd user services sharing $HOME</title>
+  <desc id="archDesc">Bluefin DX and Hex run on the Wayland desktop. OpenCode with mise and headless Firefox run as systemd user services. Both sides connect down into a shared $HOME directory, which is convenient and is not a sandbox.</desc>
   <defs>
-    <marker id="bfArchArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#83a598"/>
+    <pattern id="archGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#32302f"/>
+    </pattern>
+    <marker id="archArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#83a598"/>
     </marker>
   </defs>
   <style>
-    .kicker { font-size: 26px; font-weight: 700; fill: #fabd2f; letter-spacing: 2.4px; }
-    .h1 { font-size: 34px; font-weight: 700; fill: #ebdbb2; }
-    .label { font-size: 24px; font-weight: 700; fill: #a89984; letter-spacing: 2px; }
-    .title { font-size: 30px; font-weight: 700; fill: #ebdbb2; }
-    .sub { font-size: 25px; fill: #d5c4a1; }
     .mono { font-family: ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', monospace; }
+    .kicker { font-size: 13px; font-weight: 700; letter-spacing: 1.8px; fill: #a89984; }
+    .h1 { font-size: 24px; font-weight: 700; fill: #ebdbb2; }
+    .zone { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; fill: #a89984; }
+    .title { font-size: 18.5px; font-weight: 700; fill: #ebdbb2; }
+    .sub { font-size: 13.5px; fill: #bdae93; }
+    .pill { font-size: 12px; font-weight: 600; }
   </style>
 
-  <rect width="560" height="480" fill="#1d2021"/>
+  <rect width="680" height="432" rx="16" fill="#191b1c"/>
+  <rect width="680" height="432" rx="16" fill="url(#archGrid)"/>
+  <rect x="0.75" y="0.75" width="678.5" height="430.5" rx="15.25" fill="none" stroke="#3c3836" stroke-width="1.5"/>
 
-  <text class="kicker" x="24" y="40">01 · MACHINE</text>
-  <text class="h1" x="24" y="82">Boring host, user services</text>
+  <rect x="28" y="24" width="34" height="22" rx="6" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.45"/>
+  <text class="mono" x="45" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fabd2f">01</text>
+  <text class="kicker" x="72" y="39">MACHINE</text>
+  <text class="h1" x="28" y="76">Stock Bluefin host, user services in $HOME</text>
 
-  <rect x="24" y="108" width="248" height="228" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
-  <text class="label" x="44" y="144">DESKTOP</text>
-  <g fill="none" stroke="#a89984" stroke-width="2" stroke-linecap="round">
-    <rect x="226" y="122" width="26" height="18" rx="2"/>
-    <path d="M 239 140 V 146"/>
-    <path d="M 231 146 H 247"/>
+  <rect x="28" y="98" width="298" height="196" rx="14" fill="#222324" stroke="#45403d" stroke-width="1.5"/>
+  <text class="zone" x="48" y="124">DESKTOP · WAYLAND</text>
+
+  <rect x="44" y="138" width="266" height="66" rx="10" fill="#2a2928" stroke="#3c3836"/>
+  <rect x="56" y="153" width="36" height="36" rx="9" fill="#243133" stroke="#83a598" stroke-opacity="0.45"/>
+  <g fill="none" stroke="#83a598" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 74 162 L 84 167 L 74 172 L 64 167 Z"/>
+    <path d="M 64 172 L 74 177 L 84 172"/>
+    <path d="M 64 177 L 74 182 L 84 177"/>
   </g>
-  <text class="title" x="44" y="182">Bluefin DX</text>
-  <text class="sub" x="44" y="212">stock, atomic</text>
-  <line x1="44" y1="230" x2="252" y2="230" stroke="#3c3836" stroke-width="2"/>
-  <text class="title" x="44" y="266" fill="#83a598">Hex</text>
-  <text class="sub" x="44" y="296">voice input</text>
-  <g fill="none" stroke="#83a598" stroke-width="2" stroke-linecap="round">
-    <rect x="236" y="248" width="14" height="24" rx="7"/>
-    <path d="M 231 262 a 12 12 0 0 0 24 0"/>
-    <path d="M 243 274 V 280"/>
+  <text class="title" x="104" y="169">Bluefin DX</text>
+  <text class="sub" x="104" y="191">Atomic OS · no layered RPMs</text>
+
+  <rect x="44" y="214" width="266" height="66" rx="10" fill="#2a2928" stroke="#3c3836"/>
+  <rect x="56" y="229" width="36" height="36" rx="9" fill="#243133" stroke="#83a598" stroke-opacity="0.45"/>
+  <g fill="none" stroke="#83a598" stroke-width="1.8" stroke-linecap="round">
+    <rect x="70" y="237" width="8" height="13" rx="4"/>
+    <path d="M 66 247 a 8 8 0 0 0 16 0"/>
+    <path d="M 74 255 V 259 M 70 259 H 78"/>
   </g>
+  <text class="title" x="104" y="245">Hex</text>
+  <text class="sub" x="104" y="267">On-device Parakeet STT · F8</text>
 
-  <rect x="288" y="108" width="248" height="228" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
-  <text class="label" x="308" y="144">SERVICES</text>
-  <g fill="none" stroke="#a89984" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="508" cy="134" r="10"/>
-    <path d="M 508 128 V 134 L 512 137"/>
+  <rect x="354" y="98" width="298" height="196" rx="14" fill="#222324" stroke="#45403d" stroke-width="1.5"/>
+  <text class="zone" x="374" y="124">SYSTEMD --USER · LINGER</text>
+
+  <rect x="370" y="138" width="266" height="66" rx="10" fill="#2a2928" stroke="#fabd2f" stroke-opacity="0.45"/>
+  <rect x="382" y="153" width="36" height="36" rx="9" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.5"/>
+  <g fill="none" stroke="#fabd2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="390" y="162" width="20" height="18" rx="3"/>
+    <path d="M 395 168 L 399 171 L 395 174"/>
+    <path d="M 402 174 H 406"/>
   </g>
-  <text class="title" x="308" y="182" fill="#fabd2f">OpenCode</text>
-  <text class="sub" x="308" y="212">systemd + mise</text>
-  <line x1="308" y1="230" x2="516" y2="230" stroke="#3c3836" stroke-width="2"/>
-  <text class="title" x="308" y="266">Firefox</text>
-  <text class="sub" x="308" y="296">headless BiDi</text>
+  <text class="title" x="430" y="169" fill="#fabd2f">OpenCode V2</text>
+  <text class="sub" x="430" y="191">serve --service · mise + LLVM</text>
 
-  <path d="M 148 336 V 356" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#bfArchArrow)"/>
-  <path d="M 412 336 V 356" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#bfArchArrow)"/>
+  <rect x="370" y="214" width="266" height="66" rx="10" fill="#2a2928" stroke="#3c3836"/>
+  <rect x="382" y="229" width="36" height="36" rx="9" fill="#243133" stroke="#83a598" stroke-opacity="0.45"/>
+  <g fill="none" stroke="#83a598" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="400" cy="247" r="9"/>
+    <path d="M 391 247 H 409"/>
+    <ellipse cx="400" cy="247" rx="4.2" ry="9"/>
+  </g>
+  <text class="title" x="430" y="245">Headless Firefox</text>
+  <text class="sub" x="430" y="267">WebDriver BiDi · survives lock</text>
 
-  <rect x="24" y="360" width="512" height="88" rx="14" fill="#32302f" stroke="#504945" stroke-width="1.5"/>
-  <text class="mono" x="44" y="400" font-size="34" font-weight="700" fill="#83a598">$HOME</text>
-  <text class="sub" x="44" y="430">config · skills · repos · not a sandbox</text>
+  <path d="M 177 294 V 322" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#archArrow)"/>
+  <path d="M 503 294 V 322" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#archArrow)"/>
+
+  <rect x="28" y="330" width="624" height="74" rx="14" fill="#282625" stroke="#504945" stroke-width="1.5"/>
+  <text class="mono" x="48" y="361" font-size="20" font-weight="700" fill="#83a598">$HOME</text>
+  <text class="sub" x="128" y="360">shared by desktop and services</text>
+
+  <rect x="48" y="372" width="150" height="22" rx="6" fill="#32302f"/>
+  <text class="mono pill" x="123" y="387" text-anchor="middle" fill="#d5c4a1">~/.config/opencode</text>
+
+  <rect x="206" y="372" width="90" height="22" rx="6" fill="#32302f"/>
+  <text class="mono pill" x="251" y="387" text-anchor="middle" fill="#d5c4a1">mise shims</text>
+
+  <rect x="304" y="372" width="64" height="22" rx="6" fill="#32302f"/>
+  <text class="mono pill" x="336" y="387" text-anchor="middle" fill="#d5c4a1">repos</text>
+
+  <rect x="506" y="352" width="128" height="30" rx="8" fill="#36241a" stroke="#fe8019" stroke-opacity="0.6"/>
+  <text class="mono pill" x="570" y="371" text-anchor="middle" fill="#fe8019">NOT A SANDBOX</text>
 </svg>

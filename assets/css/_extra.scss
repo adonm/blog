@@ -17,15 +17,15 @@
   img {
     display: block;
     inline-size: 100%;
-    max-inline-size: 560px;
+    max-inline-size: 680px;
     block-size: auto;
     margin-inline: auto;
     border: 1px solid rgba($light-color, .18);
-    border-radius: .5rem;
+    border-radius: .75rem;
   }
 
   figcaption {
-    max-inline-size: 560px;
+    max-inline-size: 680px;
     margin: .75rem auto 0;
     color: rgba($light-color, .8);
     font-size: .9rem;

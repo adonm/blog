@@ -1,66 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 656" width="560" height="656" role="img" aria-labelledby="bfVoiceTitle" aria-describedby="bfVoiceDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" shape-rendering="geometricPrecision">
-  <title id="bfVoiceTitle">Speech is transcribed on the device, and only text can optionally go remote</title>
-  <desc id="bfVoiceDesc">A microphone feeds Hex, which transcribes on the device. Hex can paste the transcript into the focused app. A separate dashed branch shows that a remote rewrite or submission sends text only, not audio.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 374" width="680" height="374" role="img" aria-labelledby="voiceTitle" aria-describedby="voiceDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="voiceTitle">Local voice pipeline: audio stays on-device in Hex, and only text can optionally leave to a remote model</title>
+  <desc id="voiceDesc">Inside the local trust boundary, a microphone bound to F8 sends audio to Hex running Parakeet on the Vulkan iGPU with Silero VAD, which outputs a text transcript pasted into the focused app. Crossing the dashed privacy boundary to the optional remote model carries text only, never audio.</desc>
   <defs>
-    <marker id="bfVoiceAudioArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#83a598"/>
+    <pattern id="voiceGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#32302f"/>
+    </pattern>
+    <marker id="voiceLocalArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#83a598"/>
     </marker>
-    <marker id="bfVoiceRemoteArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#fabd2f"/>
+    <marker id="voiceRemoteArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fabd2f"/>
     </marker>
   </defs>
   <style>
-    .kicker { font-size: 26px; font-weight: 700; fill: #fabd2f; letter-spacing: 2.4px; }
-    .h1 { font-size: 34px; font-weight: 700; fill: #ebdbb2; }
-    .step { font-size: 32px; font-weight: 700; fill: #ebdbb2; }
-    .step-sub { font-size: 26px; fill: #a89984; }
-    .path { font-size: 26px; font-weight: 700; fill: #83a598; letter-spacing: 1.2px; }
-    .remote { font-size: 30px; font-weight: 700; fill: #ebdbb2; }
-    .remote-sub { font-size: 26px; fill: #d5c4a1; }
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', monospace; }
+    .kicker { font-size: 13px; font-weight: 700; letter-spacing: 1.8px; fill: #a89984; }
+    .h1 { font-size: 24px; font-weight: 700; fill: #ebdbb2; }
+    .zone { font-size: 11.5px; font-weight: 700; letter-spacing: 1.4px; }
+    .title { font-size: 17.5px; font-weight: 700; fill: #ebdbb2; }
+    .sub { font-size: 13px; fill: #bdae93; }
+    .edge { font-size: 11.5px; font-weight: 700; }
+    .pill { font-size: 12px; font-weight: 700; }
   </style>
 
-  <rect width="560" height="656" fill="#1d2021"/>
+  <rect width="680" height="374" rx="16" fill="#191b1c"/>
+  <rect width="680" height="374" rx="16" fill="url(#voiceGrid)"/>
+  <rect x="0.75" y="0.75" width="678.5" height="372.5" rx="15.25" fill="none" stroke="#3c3836" stroke-width="1.5"/>
 
-  <text class="kicker" x="24" y="40">04 · VOICE</text>
-  <text class="h1" x="24" y="82">Audio stays local</text>
+  <rect x="28" y="24" width="34" height="22" rx="6" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.45"/>
+  <text class="mono" x="45" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fabd2f">04</text>
+  <text class="kicker" x="72" y="39">VOICE</text>
+  <text class="h1" x="28" y="76">Audio stays on the device</text>
 
-  <rect x="24" y="104" width="512" height="100" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
-  <text class="step" x="44" y="152">Mic</text>
-  <text class="step-sub" x="44" y="184">F8 in my setup</text>
-  <g fill="none" stroke="#83a598" stroke-width="2.5" stroke-linecap="round">
-    <rect x="486" y="136" width="16" height="28" rx="8"/>
-    <path d="M 478 154 a 16 16 0 0 0 32 0"/>
-    <path d="M 494 170 V 178"/>
+  <!-- Left Local Trust Boundary (x=28..418, w=390) -->
+  <rect x="28" y="98" width="390" height="248" rx="14" fill="#202424" stroke="#83a598" stroke-width="1.75"/>
+  <text class="zone" x="44" y="122" fill="#83a598">ON THIS MACHINE · AUDIO NEVER LEAVES</text>
+
+  <!-- Mic Card -->
+  <rect x="44" y="138" width="142" height="84" rx="10" fill="#2a2928" stroke="#45403d"/>
+  <rect x="56" y="152" width="32" height="32" rx="8" fill="#243133" stroke="#83a598" stroke-opacity="0.5"/>
+  <g fill="none" stroke="#83a598" stroke-width="1.7" stroke-linecap="round">
+    <rect x="68.5" y="159" width="7" height="11" rx="3.5"/>
+    <path d="M 65 168 a 7 7 0 0 0 14 0"/>
+    <path d="M 72 175 v 3.5"/>
+  </g>
+  <text class="title" x="98" y="174">Mic</text>
+  <text class="sub" x="56" y="206">Hotkey <tspan class="mono" fill="#ebdbb2">F8</tspan></text>
+
+  <!-- Audio Arrow Mic -> Hex -->
+  <path d="M 186 180 H 228" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#voiceLocalArrow)"/>
+  <text class="mono edge" x="207" y="171" text-anchor="middle" fill="#83a598">audio</text>
+
+  <!-- Hex Card -->
+  <rect x="236" y="138" width="166" height="84" rx="10" fill="#2a2928" stroke="#83a598" stroke-opacity="0.6"/>
+  <rect x="248" y="152" width="32" height="32" rx="8" fill="#243133" stroke="#83a598" stroke-opacity="0.5"/>
+  <g fill="none" stroke="#83a598" stroke-width="1.8" stroke-linecap="round">
+    <path d="M 256 168 V 168 M 260 163 V 173 M 264 159 V 177 M 268 164 V 172 M 272 167 V 169"/>
+  </g>
+  <text class="title" x="290" y="174">Hex</text>
+  <text class="sub" x="248" y="206">Parakeet + Silero VAD</text>
+
+  <!-- Text Arrow Hex -> Transcript -->
+  <path d="M 319 222 V 250" fill="none" stroke="#83a598" stroke-width="2" marker-end="url(#voiceLocalArrow)"/>
+  <text class="mono edge" x="331" y="241" fill="#83a598">text</text>
+
+  <!-- Transcript Card -->
+  <rect x="44" y="258" width="358" height="72" rx="10" fill="#2a2928" stroke="#45403d"/>
+  <rect x="56" y="276" width="36" height="36" rx="9" fill="#32302f" stroke="#504945"/>
+  <g fill="none" stroke="#ebdbb2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 68 284 h 9 l 5 5 v 15 h -14 z"/>
+    <path d="M 72 294 h 6 M 72 299 h 6"/>
+  </g>
+  <text class="title" x="104" y="291">Plain-text transcript</text>
+  <text class="sub" x="104" y="313">Pasted to focused app · Labs cleans fillers</text>
+
+  <!-- Crossing Boundary Arrow: text only (x=402 -> 486, wide gap 418..492 = 74px) -->
+  <path d="M 402 294 H 484" fill="none" stroke="#fabd2f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#voiceRemoteArrow)"/>
+  <text class="mono edge" x="455" y="283" text-anchor="middle" fill="#fabd2f">text only</text>
+
+  <!-- Right Optional Remote Box (x=492..652, w=160) -->
+  <rect x="492" y="98" width="160" height="248" rx="14" fill="#24221e" stroke="#fabd2f" stroke-width="1.75" stroke-dasharray="7 5" stroke-opacity="0.75"/>
+  <text class="zone" x="572" y="122" text-anchor="middle" fill="#fabd2f">OPTIONAL REMOTE</text>
+
+  <rect x="550" y="148" width="44" height="44" rx="12" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.55"/>
+  <g fill="none" stroke="#fabd2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 563 176 h 18 a 5 5 0 0 0 0.8 -9.9 a 7 7 0 0 0 -13.5 -1.6 a 4.5 4.5 0 0 0 -5.3 11.5 z"/>
   </g>
 
-  <path d="M 66 206 V 234" fill="none" stroke="#83a598" stroke-width="2.5" marker-end="url(#bfVoiceAudioArrow)"/>
-  <text class="path" x="80" y="229">audio</text>
+  <text class="title" x="572" y="220" text-anchor="middle">Remote model</text>
+  <text class="sub" x="572" y="244" text-anchor="middle">Rewrite or submit</text>
+  <text class="sub" x="572" y="264" text-anchor="middle">a prompt</text>
 
-  <rect x="24" y="238" width="512" height="112" rx="14" fill="#282828" stroke="#83a598" stroke-width="2"/>
-  <text class="step" x="44" y="284">Hex</text>
-  <text class="step-sub" x="44" y="316">transcribed on the device</text>
-  <g fill="none" stroke="#83a598" stroke-width="2.5" stroke-linecap="round">
-    <rect x="470" y="278" width="42" height="30" rx="4"/>
-    <path d="M 488 308 V 316"/>
-    <path d="M 478 316 H 504"/>
-    <path d="M 482 292 h 12"/>
-  </g>
-
-  <path d="M 66 352 V 380" fill="none" stroke="#83a598" stroke-width="2.5" marker-end="url(#bfVoiceAudioArrow)"/>
-  <text class="path" x="80" y="375">text</text>
-
-  <rect x="24" y="384" width="512" height="112" rx="14" fill="#282828" stroke="#504945" stroke-width="1.5"/>
-  <text class="step" x="44" y="430">Transcript</text>
-  <text class="step-sub" x="44" y="462">paste into the focused app</text>
-  <g fill="none" stroke="#ebdbb2" stroke-width="2" stroke-linecap="round">
-    <path d="M 486 424 h 16 l 8 8 v 26 h -24 z"/>
-    <path d="M 494 438 h 10 M 494 448 h 10"/>
-  </g>
-
-  <path d="M 280 498 V 528" fill="none" stroke="#fabd2f" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#bfVoiceRemoteArrow)"/>
-  <text class="path" x="296" y="521">text only</text>
-
-  <rect x="24" y="532" width="512" height="100" rx="14" fill="#282828" stroke="#fabd2f" stroke-width="2" stroke-dasharray="7 6" stroke-opacity=".65"/>
-  <text class="remote" x="44" y="578">Remote model, optional</text>
-  <text class="remote-sub" x="44" y="610">rewrite or submit</text>
+  <rect x="520" y="294" width="104" height="26" rx="6" fill="#332b1c" stroke="#fabd2f" stroke-opacity="0.5"/>
+  <text class="mono pill" x="572" y="311" text-anchor="middle" fill="#fabd2f">NO AUDIO</text>
 </svg>
