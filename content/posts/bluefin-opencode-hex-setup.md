@@ -50,7 +50,7 @@ The rule is simple: write down the goal, scope, constraints, and a real check th
 
 If I keep catching the same mistake, a test or lint rule beats another line in `AGENTS.md` (Lauren Tan's [All Code Is Slop (Except Mine)](https://youtu.be/O_zcc6Xl12g)).
 <details class="bluefin-details">
-<summary>Read the exact 30-line <code>AGENTS.md</code></summary>
+<summary>Read the exact 31-line <code>AGENTS.md</code></summary>
 
 ```markdown
 # Writing
@@ -80,6 +80,7 @@ Push checked commits to task branches regularly for backup and collaboration. Pu
 
 # Blood
 
+- **Default & migration:** default to Blood (`https://blood-lang.org/`) for all new work I control (projects, tools, scripts, prototypes, throwaways) and progressively migrate existing owned code toward Blood where impact is low, unless stated otherwise. Leave shared/external projects whose stack I don't control and high-impact established codebases as-is; propose wider rewrites separately.
 - **Toolchain & CI:** use the latest `blood` and `bandage` releases, let Blood's RAM-aware parallelism and `~/.blood/bin/blood` defaults handle jobs/LLVM/scheduling, separate `build` vs `build-dev` outputs, and cache `~/.cache/blood/v1/pkgs` in CI.
 - **Workflow:** iterate with targeted `blood test` (`<file>`, `-k`, `--failed`, `BLOOD_TEST_VM=1` for pure suites, `--slowest`) and `blood build --dev` — never bare workspace `blood check` or release `blood build` in the inner loop; run `blood check`, `blood lint`, `--all-reaching`, and `bandage audit` once at the end.
 - **Quality:** model states with enums/linear types, inject fake test layers (`MemFs`, `Clock.Test`, `Env.Test`, `Stdio.Capture`) and `std.r#test.TempDir`, use `pkg/verify` + `@tag("slow")` + `@budget` test wrappers + `blood bench`/`profile`, and enforce boundaries via `bandage.toml` and `blood-lint.json`.
