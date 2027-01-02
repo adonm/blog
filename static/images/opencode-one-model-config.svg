@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 448" width="680" height="448" role="img" aria-labelledby="routeTitle" aria-describedby="routeDesc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title id="routeTitle">One default model with role-based reasoning effort and pinned subagent workers</title>
-  <desc id="routeDesc">The orchestrator runs build or plan on DeepSeek V4.1 Flash 1214 at max effort and can switch dynamically via /models to a stronger lead while compaction inherits the session model. Three pinned lanes stay on DeepSeek V4.1 Flash 1214: general at high effort, explore at low effort, and title plus summary at low effort. Guardrails show 98 percent prefix cache, 40 percent compaction buffer, subagent depth 1, and random search failover.</desc>
+  <desc id="routeDesc">The orchestrator runs build or plan on DeepSeek V4.1 Flash 1214 at max effort and can switch dynamically via /models to a stronger lead while compaction inherits the session model. Three pinned lanes stay on DeepSeek V4.1 Flash 1214: general at high effort, explore at low effort, and title plus summary at low effort. Guardrails show 98 percent prefix cache, 40 percent compaction buffer, subagent depth 1, and hosted Console web search.</desc>
   <defs>
     <pattern id="routeGrid" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="1" fill="#32302f"/>
@@ -97,5 +97,5 @@
   <text class="mono pill" x="411" y="404" text-anchor="middle" fill="#d5c4a1">depth cap = 1</text>
 
   <rect x="480" y="387" width="160" height="26" rx="6" fill="#32302f"/>
-  <text class="mono pill" x="560" y="404" text-anchor="middle" fill="#83a598">random search 429</text>
+  <text class="mono pill" x="560" y="404" text-anchor="middle" fill="#83a598">console websearch</text>
 </svg>

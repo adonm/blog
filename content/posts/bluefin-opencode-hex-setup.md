@@ -113,7 +113,7 @@ Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v
     "summary": { "model": "opencode-go/deepseek-v4.1-flash#low" }
   },
   "compaction": { "auto": true, "background": true, "buffer": "40%", "keep": { "tokens": 24000 } },
-  "websearch": { "provider": "random" },
+  "websearch": { "provider": "opencode" },
   "experimental": { "full_codemode": true, "subagent_depth": 1 },
   "permissions": [
     { "action": "read",  "resource": "*.env",               "effect": "deny" },
@@ -125,7 +125,7 @@ Everything now defaults to **DeepSeek V4.1 Flash 1214** (`opencode-go/deepseek-v
 
 - **Flip the lead anytime:** switching a session via `/models` (before turn 1 for a clean cache) upgrades the orchestrator and its `compaction` while every pinned subagent stays on Flash 1214.
 - **`buffer: "40%"`** compacts around ~600k on 1M before context rot sets in and scales automatically to future windows.
-- **`websearch.provider: "random"`** fails over on HTTP 429 bursts; explicit `read` **`deny`** rules keep `.env` secrets out even under `autoaccept` (skipping `shell` deny rules avoids OpenCode's strict scanner rejecting compound bash commands).
+- **`websearch.provider: "opencode"`** uses hosted [OpenCode Web Search](https://opencode.ai/docs/console/websearch/) ($0.01/search against Console workspace credits instead of racing keyless HTTP 429 limits); explicit `read` **`deny`** rules keep `.env` secrets out even under `autoaccept` (skipping `shell` deny rules avoids OpenCode's strict scanner rejecting compound bash commands).
 - **`/handoff`** (`~/.config/opencode/commands/handoff.md`) writes a ≤1,200-token `.opencode/handoff.md` (goal, constraints, state, `path:line` refs, verify command, next step) so retiring a long thread takes one command.
 
 ### Skills stay out of the way
